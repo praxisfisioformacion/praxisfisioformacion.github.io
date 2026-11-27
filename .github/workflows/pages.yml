@@ -43,6 +43,8 @@ jobs:
           for attempt in {1..12}; do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
               --jq '.artifacts[] | select(.name == "github-pages" and (.expired | not)) | .id' | grep -q .; then
+              # Pages can see newly uploaded artifacts later than Actions.
+              sleep 20
               exit 0
             fi
             sleep 5
