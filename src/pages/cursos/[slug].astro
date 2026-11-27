@@ -32,10 +32,13 @@ const price = c.facts.find(fact => fact.includes('€'));
         <p>{c.facts.join(' · ')}</p>
         <a class="button" href="#acceso">Ver acceso y plazos</a>
         {alertsEnabled && <a class="download" href={alertsHref}>Solicitar aviso de matrícula</a>}
-        <CalendarPicker course={c} />
+        <a class="download" href="#guardar-fechas">Añadir al calendario</a>
         <details><summary>Credencial universitaria</summary><p>{c.credential}</p></details>
       </aside>
-      <div class="program" set:html={body}/>
+      <div class="program">
+        <Fragment set:html={body}/>
+        <CalendarPicker course={c} />
+      </div>
     </div>
     <aside class="mobile-course-action" aria-label="Datos de la convocatoria">
       <div><strong>{c.days} {c.month}</strong><small>{price}</small></div>

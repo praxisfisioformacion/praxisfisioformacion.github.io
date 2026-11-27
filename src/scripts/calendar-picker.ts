@@ -87,4 +87,12 @@ if (picker && selection && counter && toggle && google && dialog && googleEvents
   update();
   selection.hidden = false;
   counter.hidden = false;
+  const openFromLink = () => {
+    picker.open = true;
+    picker.querySelector('summary')?.focus({ preventScroll: true });
+  };
+  document.querySelectorAll('a[href="#guardar-fechas"]').forEach(link => {
+    link.addEventListener('click', openFromLink);
+  });
+  if (location.hash === '#guardar-fechas') picker.open = true;
 }

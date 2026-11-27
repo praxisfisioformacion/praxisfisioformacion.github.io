@@ -84,7 +84,7 @@ const agenda = [
         <p>{agenda[index].benefit}</p>
         <span>{agenda[index].mode ?? course.mode}</span>
       </div>
-      <div class="agenda-end"><span class="price">{course.price} <small>previstos</small></span><span class="agenda-link">Ver ficha</span></div>
+      <div class="agenda-end"><span class="price">{course.price}</span><span class="agenda-link">Ver ficha</span></div>
     </a>)}</div>
     <div id="suscripcion-calendario" class="calendar-subscription">
       <h3>Suscríbete al calendario de Praxis</h3>
@@ -151,6 +151,7 @@ const agenda = [
       <p>{alertsEnabled
         ? 'Déjanos tu correo y te avisaremos cuando se habilite la matrícula en la Universidad de Málaga.'
         : 'Comprueba el estado de inscripción en el portal de la Universidad de Málaga. En cada ficha encontrarás el código del curso y sus plazos previstos.'}</p>
+      <p><a href="#suscripcion-calendario">Añadir al calendario</a></p>
     </div>
     {alertsEnabled ? <form method="post" action={alertEndpoint} id="enrollment-alert">
       <label for="alert-email">Tu correo electrónico</label>
