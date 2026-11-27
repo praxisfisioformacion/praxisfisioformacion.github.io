@@ -389,31 +389,43 @@ nav a:focus-visible,.agenda a:focus-visible h3,.feature:focus-visible .feature-n
 #calendar-copy-status:empty {display:none}
 
 .coursefacts .calendar-picker {margin-top:1rem}
-.coursefacts .calendar-picker>summary {
+.coursefacts .calendar-picker summary {
   display:flex;
+  align-items:center;
   justify-content:space-between;
-  gap:.65rem;
+  gap:.75rem;
   list-style:none;
   text-align:left;
 }
-.calendar-picker>summary::-webkit-details-marker {display:none}
-.calendar-picker>summary::after {
+.calendar-picker summary::-webkit-details-marker {display:none}
+.calendar-picker summary::after {
   content:"";
-  width:.45em;
-  height:.45em;
+  width:.4em;
+  height:.4em;
   flex:none;
+  margin-right:.15em;
   border:solid currentColor;
-  border-width:0 2px 2px 0;
-  transform:rotate(45deg);
+  border-width:0 1.5px 1.5px 0;
+  transform:translateY(-.12em) rotate(45deg);
 }
-.calendar-picker[open]>summary::after {transform:rotate(225deg)}
-.calendar-options {display:grid;gap:.35rem}
-.calendar-option {padding:.45rem .65rem;border:1px solid transparent}
-.calendar-recommended {background:#fff9ee;border-color:var(--line)}
-.calendar-option-link,.calendar-all {display:inline-flex;align-items:center;min-height:44px;font-weight:750}
-.calendar-picker .calendar-option p {margin:0 0 .45rem;font-size:.88rem}
-.calendar-picker .calendar-deadlines {margin-top:0;border:0}
-.calendar-picker .calendar-deadlines summary {padding:.55rem 0;font-size:.88rem}
-.calendar-deadlines ul {margin:0;padding-inline-start:1.1rem;font-size:.88rem}
-.calendar-deadlines li a {display:inline-flex;align-items:center;min-height:44px}
-.calendar-all {margin:.35rem 0;font-size:.88rem}
+.calendar-picker details[open]>summary::after,.calendar-picker[open]>summary::after {
+  transform:translateY(.12em) rotate(225deg);
+}
+.calendar-options {
+  padding-inline:.8rem;
+  margin-bottom:.35rem;
+  background:#fff9ee;
+  border-radius:3px;
+}
+.coursefacts .calendar-options>.calendar-google {margin-top:0;border:0}
+.coursefacts .calendar-options> :is(a,details):nth-child(2) {border-top:1px solid var(--line)}
+.calendar-provider {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  font-size:.93rem;
+  font-weight:700;
+}
+.coursefacts summary.calendar-provider {padding:0}
+.calendar-events {list-style:none;margin:0;padding:0 0 .35rem .75rem;border-left:1px solid var(--line)}
+.calendar-events a {display:flex;align-items:center;min-height:44px;font-size:.86rem}

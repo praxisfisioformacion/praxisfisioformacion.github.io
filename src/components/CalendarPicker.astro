@@ -25,34 +25,21 @@ const googleDeadlines = deadlinesFor(course).filter(({ date }) => date).map(({ l
 <details class="calendar-picker">
   <summary>Guardar fechas en mi calendario</summary>
   <div class="calendar-options">
-    <div class="calendar-option" data-calendar-platform="file">
-      <a class="calendar-option-link" href={agendaUrl} download>Descargar para mi calendario</a>
-      <p>Añade las clases y los plazos de inscripción a la agenda que uses.</p>
-    </div>
-    <div class="calendar-option" data-calendar-platform="apple">
-      <a class="calendar-option-link" href={appleUrl}>Calendario de Apple</a>
-      <p>Suscríbete a las clases y a los plazos de este curso.</p>
-    </div>
-    <div class="calendar-option" data-calendar-platform="google">
-      <a class="calendar-option-link" href={googleClasses}>Guardar clases en Google Calendar</a>
-      {googleDeadlines.length > 0 && <details class="calendar-deadlines">
-        <summary>Añadir plazos a Google Calendar</summary>
-        <ul>{googleDeadlines.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
-      </details>}
-    </div>
+    <a class="calendar-provider" href={appleUrl}>Calendario de Apple</a>
+    <details class="calendar-google">
+      <summary class="calendar-provider">Google Calendar</summary>
+      <ul class="calendar-events">
+        <li><a href={googleClasses}>Fechas de clase</a></li>
+        {googleDeadlines.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </details>
   </div>
-  <a class="calendar-all" href={new URL('#suscripcion-calendario', base).href}>Ver calendario de todas las formaciones</a>
 </details>
 
 <script>
   const options = document.querySelector('.calendar-options');
-  const platform = navigator.userAgent;
-  const apple = /iPhone|iPad|iPod|Mac/i.test(platform);
-  const google = /Android|CrOS|Chrome OS/i.test(platform);
-  const choice = apple ? 'apple' : google ? 'google' : 'file';
-  const recommended = options?.querySelector<HTMLElement>('[data-calendar-platform="' + choice + '"]');
-  if (recommended) {
-    options?.prepend(recommended);
-    recommended.classList.add('calendar-recommended');
+  const google = options?.querySelector('.calendar-google');
+  if (options && google && /Android|CrOS/i.test(navigator.userAgent)) {
+    options.prepend(google);
   }
 </script>
