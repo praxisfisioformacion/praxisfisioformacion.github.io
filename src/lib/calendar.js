@@ -8,6 +8,7 @@ const deadlineLabels = {
 
 const enrollmentPortal = 'https://www.titulacionespropias.uma.es/';
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
+const encoder = new TextEncoder();
 const compact = date => date.replaceAll('-', '');
 
 function dayAfter(date) {
@@ -35,7 +36,7 @@ function foldLine(line) {
   let bytes = 0;
   let folded = '';
   for (const char of line) {
-    const size = Buffer.byteLength(char);
+    const size = encoder.encode(char).length;
     if (bytes + size > 75) {
       folded += '\r\n ';
       bytes = 1;
@@ -46,32 +47,35 @@ function foldLine(line) {
   return folded;
 }
 
-export function calendarResponse(courses, base, { classes = true, deadlines = true } = {}) {
-  const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const entries = courses.flatMap(course => {
-    const year = course.start.slice(0, 4);
-    const uid = course.code + '-' + year;
-    const courseUrl = new URL('cursos/' + course.slug + '/', base).href;
-    const classEvent = {
-      uid: uid + '@praxis',
-      date: course.start,
-      end: course.end,
-      title: course.short,
-      location: 'Facultad de Ciencias de la Salud, Universidad de Málaga',
-      description: 'Consulta la ficha del curso para ver horarios y modalidad.\n' + courseUrl,
-      url: courseUrl,
-    };
-    const deadlineEvents = deadlinesFor(course).filter(item => item.date).map(({ key, label, date }) => ({
-      uid: uid + '-' + key + '@praxis',
-      date,
-      title: label + ' · Fecha prevista · ' + course.short,
-      description: 'Fecha prevista. Comprueba el plazo antes de inscribirte.\nFicha: ' + courseUrl + '#acceso\nPortal de la UMA: ' + enrollmentPortal,
-      url: courseUrl + '#acceso',
-      tentative: true,
-    }));
-    return [...(classes ? [classEvent] : []), ...(deadlines ? deadlineEvents : [])];
-  }).sort((left, right) => left.date.localeCompare(right.date));
+export function courseCalendarEvents(course, base) {
+  const year = course.start.slice(0, 4);
+  const uid = course.code + '-' + year;
+  const courseUrl = new URL('cursos/' + course.slug + '/', base).href;
+  const classEvent = {
+    uid: uid + '@praxis',
+    label: 'Fechas de clase',
+    date: course.start,
+    end: course.end,
+    title: course.short,
+    location: 'Facultad de Ciencias de la Salud, Universidad de Málaga',
+    description: 'Consulta la ficha del curso para ver horarios y modalidad.\n' + courseUrl,
+    url: courseUrl,
+  };
+  const deadlineEvents = deadlinesFor(course).filter(item => item.date).map(({ key, label, date }) => ({
+    uid: uid + '-' + key + '@praxis',
+    label,
+    date,
+    title: label + ' · Fecha prevista · ' + course.short,
+    description: 'Fecha prevista. Comprueba el plazo antes de inscribirte.\nFicha: ' + courseUrl + '#acceso\nPortal de la UMA: ' + enrollmentPortal,
+    url: courseUrl + '#acceso',
+    tentative: true,
+  }));
+  return [classEvent, ...deadlineEvents];
+}
 
+export function serializeCalendar(events) {
+  const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const entries = [...events].sort((left, right) => left.date.localeCompare(right.date));
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Praxis//Calendario//ES', 'CALSCALE:GREGORIAN',
     'X-WR-CALNAME:Praxis Fisioformación',
@@ -85,7 +89,13 @@ export function calendarResponse(courses, base, { classes = true, deadlines = tr
     ]),
     'END:VCALENDAR', '',
   ];
-  return new Response(lines.map(foldLine).join('\r\n'), {
+  return lines.map(foldLine).join('\r\n');
+}
+
+export function calendarResponse(courses, base, { classes = true, deadlines = true } = {}) {
+  const events = courses.flatMap(course => courseCalendarEvents(course, base))
+    .filter(event => event.tentative ? deadlines : classes);
+  return new Response(serializeCalendar(events), {
     headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
   });
 }

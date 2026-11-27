@@ -1,45 +1,65 @@
 ---
-import { calendarBase, deadlinesFor, googleCalendarUrl } from '../lib/calendar.js';
+import { calendarBase, courseCalendarEvents, googleCalendarUrl } from '../lib/calendar.js';
 
 const { course } = Astro.props;
 const base = calendarBase(Astro.site);
-const courseUrl = new URL('cursos/' + course.slug + '/', base).href;
-const agendaUrl = new URL('calendario/' + course.slug + '-agenda.ics', base).href;
-const appleUrl = agendaUrl.replace(/^https?:/, 'webcal:');
-const googleClasses = googleCalendarUrl({
-  title: course.short,
-  start: course.start,
-  end: course.end,
-  details: 'Consulta horarios, sede y modalidad en la ficha del curso.\n' + courseUrl,
-});
-const googleDeadlines = deadlinesFor(course).filter(({ date }) => date).map(({ label, date }) => ({
-  label,
-  href: googleCalendarUrl({
-    title: label + ' · Fecha prevista · ' + course.short,
-    start: date,
-    details: 'Verifica este plazo en la ficha y en el portal de la UMA.\n' + courseUrl + '#acceso\nhttps://www.titulacionespropias.uma.es/',
-  }),
+const events = courseCalendarEvents(course, base);
+const fallback = new URL('calendario/' + course.slug + '-agenda.ics', base).href;
+const dateFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const options = events.map(event => ({
+  ...event,
+  displayDate: event.end ? course.date : dateFormat.format(new Date(event.date)),
+  google: googleCalendarUrl({ title: event.title, start: event.date, end: event.end, details: event.description }),
 }));
 ---
 
-<details class="calendar-picker">
-  <summary>Guardar fechas en mi calendario</summary>
-  <div class="calendar-options">
-    <a class="calendar-provider" href={appleUrl}>Calendario de Apple</a>
-    <details class="calendar-google">
-      <summary class="calendar-provider">Google Calendar</summary>
-      <ul class="calendar-events">
-        <li><a href={googleClasses}>Fechas de clase</a></li>
-        {googleDeadlines.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
-      </ul>
-    </details>
+<details class="calendar-picker" data-events={JSON.stringify(options)} data-filename={course.slug + '-fechas.ics'}>
+  <summary>
+    <svg class="calendar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3v5m8-5v5M4 10h16"/>
+    </svg>
+    <span>Guardar fechas en mi calendario</span>
+    <span class="calendar-count" data-calendar-count hidden></span>
+  </summary>
+  <div class="calendar-selection" data-calendar-selection hidden>
+    <div class="calendar-toolbar">
+      <button type="button" class="calendar-toggle" data-calendar-toggle>Seleccionar todas ({options.length})</button>
+    </div>
+    <fieldset>
+      <legend class="sr-only">Fechas que quieres guardar</legend>
+      {options.map((event, index) => <label class="calendar-event">
+        <input type="checkbox" value={index} checked={index === 0} />
+        <span><strong>{event.label}</strong><small>{event.displayDate}{event.tentative && ' · Prevista'}</small></span>
+      </label>)}
+    </fieldset>
+    <div class="calendar-actions">
+      <button type="button" data-calendar-download>
+        <svg class="calendar-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M16.7 12.2c0-1.6.8-2.7 2.2-3.5-.8-1.2-2-1.8-3.5-1.9-1.5-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-2.4.1-4.8 1.9-4.8 5.5 0 2.2.8 4.4 1.9 6 1 1.4 1.8 2.5 3.1 2.5 1.2 0 1.6-.8 3.1-.8s1.8.8 3.1.8c1.3 0 2.1-1.1 3-2.4.7-1 1.1-2 1.4-3-1.8-.7-3.1-1.9-3.1-3.2ZM14.3 5.5c.7-.9 1.1-2 1-3.1-1 .1-2.3.8-3 1.6-.7.8-1.1 1.9-1 2.9 1.2.1 2.3-.5 3-1.4Z"/>
+        </svg>
+        <span>Apple / Outlook</span>
+      </button>
+      <button type="button" data-calendar-google>
+        <svg class="calendar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 4h14a1 1 0 0 1 1 1v11l-4 4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm11 16v-4h4M8 9h3l-1.7 2H11v4H8m6-5 2-1v6"/>
+        </svg>
+        <span>Google Calendar</span>
+      </button>
+    </div>
+    <p class="calendar-feedback" data-calendar-feedback role="status"></p>
+    <dialog class="calendar-dialog" aria-labelledby="calendar-google-title">
+      <form method="dialog"><button class="calendar-toggle" autofocus>Cerrar</button></form>
+      <h2 id="calendar-google-title">Añadir a Google Calendar</h2>
+      <p>Abre una fecha para guardarla o importa todas las seleccionadas con un archivo.</p>
+      <ul data-google-events></ul>
+      <button type="button" class="calendar-dialog-download" data-calendar-download>Descargar archivo para importar</button>
+      <a class="calendar-help" href="https://support.google.com/calendar/answer/37118?hl=es" target="_blank" rel="noopener">Cómo importarlo en Google Calendar</a>
+      <p class="calendar-feedback" data-calendar-dialog-feedback role="status"></p>
+    </dialog>
   </div>
+  <noscript><a href={fallback} download>Descargar todas las fechas del curso</a></noscript>
 </details>
 
 <script>
-  const options = document.querySelector('.calendar-options');
-  const google = options?.querySelector('.calendar-google');
-  if (options && google && /Android|CrOS/i.test(navigator.userAgent)) {
-    options.prepend(google);
-  }
+  import '../scripts/calendar-picker';
 </script>
