@@ -1,0 +1,419 @@
+:root {
+  --ink:#16232b; --paper:#fef2da; --accent:#f86e42; --line:#c6cbc9;
+  --margin:max(clamp(18px,5vw,72px),calc((100% - 1220px)/2));
+  font-family:'Manrope Variable',sans-serif; color:var(--ink); background:white;
+}
+* {box-sizing:border-box}
+body {margin:0}
+a {color:inherit;text-underline-offset:.24em}
+a:focus-visible,summary:focus-visible {outline:3px solid #1678bd;outline-offset:3px}
+.skip {position:absolute;left:-100vw}
+.skip:focus {left:1rem;background:white;padding:1rem;z-index:10}
+header,footer,main>section {padding-inline:var(--margin)}
+header,footer,.wide-nav,.section-head,.feature-name,.button {display:flex;align-items:center;justify-content:space-between}
+header {position:relative;z-index:2;padding-block:8px;background:var(--accent)}
+.corporate-logo {display:block;width:220px;height:64px;object-fit:cover;object-position:50% 53%;max-width:100%}
+.brand,footer a:first-child {margin-inline-start:-23px}
+footer .corporate-logo {width:220px;height:64px}
+.wide-nav {gap:clamp(18px,3vw,48px)}
+nav a,summary,.back,.download,.guide a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+nav a {text-decoration:none}
+.mobile-menu {display:none}
+summary {cursor:pointer}
+main>section {padding-block:clamp(38px,6vw,88px)}
+.hero {background:var(--paper);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,88px);align-items:center;padding-block:clamp(34px,4.4vw,68px)}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {text-wrap:balance}
+h1 {font-size:clamp(2.85rem,5.2vw,5rem);letter-spacing:-.054em;line-height:1.055}
+h2 {font-size:clamp(2rem,3.8vw,3.5rem);letter-spacing:-.055em;line-height:1.1}
+h3 {font-size:clamp(1.22rem,2vw,1.65rem);line-height:1.2;letter-spacing:-.035em}
+p,li {line-height:1.6}
+.location {font-size:.88rem;font-weight:700;margin-bottom:1.25rem}
+.location span {margin-inline:.45em;color:#915230}
+.lead {font-size:clamp(1rem,1.4vw,1.22rem);max-width:52ch;margin-block:1.25rem 1.6rem}
+.button {display:inline-flex;gap:1.5em;min-height:48px;background:var(--accent);color:var(--ink);padding:.7em 1.15em;text-decoration:none;font-weight:750;border-radius:3px}
+.feature {position:relative;isolation:isolate;overflow:hidden;min-height:clamp(310px,31vw,430px);background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3vw,40px);text-decoration:none}
+.feature>small {font-weight:650;font-size:.88rem}
+.scan {position:absolute;z-index:-1;right:-8%;top:-34%;width:85%;aspect-ratio:1;opacity:.85;transform:rotate(18deg);border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 15px,#facd935c 16px,transparent 17px 24px);clip-path:polygon(50% 50%,100% 0,100% 100%,0 100%)}
+.scan i,.scan b {position:absolute;background:var(--accent)}
+.scan i {width:100%;height:2px;top:50%;transform:rotate(48deg)}
+.scan b {height:100%;width:1px;left:50%}
+.stamp {font-size:clamp(3.6rem,6.7vw,6rem);line-height:1;letter-spacing:-.075em;font-weight:750;color:var(--accent)}
+.stamp span {display:block;letter-spacing:normal;font-size:1.05rem;margin-top:.55rem;color:var(--paper)}
+.feature-name {border-top:1px solid #ffffff55;margin-top:1.3rem;padding-top:1rem;gap:1rem;font-size:clamp(1.18rem,1.6vw,1.6rem);font-weight:700}
+.section-head {align-items:end;gap:1rem;margin-bottom:1.75rem}
+.section-head p,.entry span,.price small,.date small {font-size:.9rem}
+.agenda a {display:grid;grid-template-columns:minmax(90px,.55fr) minmax(0,3fr) auto;align-items:center;gap:clamp(12px,3vw,48px);padding:1.15rem 0;border-top:1px solid var(--line);text-decoration:none}
+.agenda a:last-child {border-bottom:1px solid var(--line)}
+.date {font-size:clamp(1.4rem,2.4vw,2rem);font-weight:750;letter-spacing:-.04em;line-height:1.2}
+.date small,.price small {display:block;font-weight:500;letter-spacing:0}
+.entry span {display:block;margin-top:.4rem}
+.price {font-weight:700;font-variant-numeric:tabular-nums}
+.date,.stamp {font-variant-numeric:tabular-nums}
+#ecografia {background:var(--ink);color:var(--paper)}
+.guide {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,46px);margin-top:2rem}
+.guide article {display:flex;flex-direction:column;border-top:1px solid #adb3af;padding-top:1.1rem}
+.guide p {margin-block:.8rem}
+.guide a {margin-top:auto;color:var(--accent);gap:.65em}
+#ecografia .section-intro {margin-top:.85rem}
+.guide .level,.role {font-weight:750}
+.guide .level {margin:0 0 .5rem}
+.hero-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.hero-actions>a:not(.button) {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.entry p {margin-top:.38rem;max-width:52ch}
+.editorial-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,52px);margin-top:2rem}
+.editorial-grid article {border-top:1px solid var(--line);padding-top:1rem}
+.editorial-grid p,.enrollment p {margin-top:.65rem}
+.team {background:var(--paper)}
+.team .editorial-grid,.enrollment {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.enrollment {gap:clamp(18px,4vw,52px);align-items:center}
+.enrollment>.button {justify-self:start}
+.enrollment form {display:grid;gap:.65rem;max-width:30rem}
+.enrollment form .button {justify-self:start;cursor:pointer;border:0;font:inherit;font-weight:750}
+.enrollment label {font-weight:700}
+.enrollment :is(input,select) {font:inherit;color:inherit;min-height:44px;width:100%;background:white;border:1px solid #657179;border-radius:3px;padding:.5em}
+footer {background:var(--accent);color:var(--ink);padding-block:1.25rem;gap:1rem;flex-wrap:wrap}
+footer a {display:inline-flex;align-items:center;min-height:44px}
+.course {padding-top:1.25rem}
+.course .lead {max-width:60ch}
+.program {max-width:70ch}
+.program h2:not(:first-child) {border-top:1px solid var(--line);padding-top:.85em}
+.back {margin-bottom:1.2rem}
+.course h1 {font-size:clamp(2rem,4.6vw,4.7rem);max-width:22ch;overflow-wrap:anywhere;hyphens:auto}
+.coursegrid {display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,1.8fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:2rem}
+.coursefacts {background:var(--paper);padding:clamp(18px,2.6vw,36px);border-top:4px solid var(--accent)}
+.factdate {font-size:1.35rem}
+.coursefacts p {margin:.7rem 0 1rem}
+.download {display:flex;font-size:.92rem}
+.coursefacts details {border-top:1px solid var(--line);margin-top:.65rem}
+.coursefacts summary {display:list-item;padding:.75rem 0}
+.program h2 {font-size:clamp(1.5rem,2.4vw,2.2rem);margin:1.5em 0 .5em}
+.program h2:first-child {margin-top:0}
+.program :is(li,p) {margin-bottom:.65em}
+.program :is(ul,ol) {padding-inline-start:1.4em}
+@media(max-width:850px) {
+  header {padding-block:5px}
+  .brand .corporate-logo,footer .corporate-logo {width:176px;height:52px}
+  .brand,footer a:first-child {margin-inline-start:-18px}
+  .wide-nav {display:none}
+  .mobile-menu {display:block}
+  .mobile-menu summary {gap:.6em;list-style:none;padding-inline:.4rem}
+  .mobile-menu summary::-webkit-details-marker {display:none}
+  .mobile-menu nav {position:absolute;inset:100% 0 auto;background:var(--paper);padding:8px var(--margin) 16px;border-bottom:1px solid var(--ink);box-shadow:0 12px 15px #16232b15}
+  .mobile-menu nav a {display:flex;border-top:1px solid #16232b25}
+  .hero {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+  .hero h1 {font-size:clamp(2.5rem,5.7vw,3rem)}
+  .section-head {align-items:start;flex-direction:column;gap:.45rem}
+  .coursegrid {grid-template-columns: minmax(210px,.85fr) minmax(0,1.35fr);gap:24px}
+}
+@media(max-width:640px) {
+  .hero {grid-template-columns:1fr;gap:22px;padding-block:26px}
+  .hero h1 {font-size:clamp(2.35rem,9.2vw,3.3rem)}
+  .location {margin-bottom:.85rem}
+  .lead {margin-block:1rem}
+  .feature {min-height:0;padding:16px 19px;gap:10px}
+  .feature-info {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:18px}
+  .stamp {font-size:2.15rem}
+  .stamp span {font-size:.78rem;margin-top:.3rem}
+  .feature-name {display:block;border:0;border-left:1px solid #ffffff60;padding:0 0 0 14px;margin:0;font-size:1.04rem}
+  .scan {width:42%;top:-90%;opacity:.38}
+  .section-head {margin-bottom:1rem}
+  .agenda a {grid-template-columns:64px minmax(0,1fr);gap:4px 10px;padding:.95rem 0}
+  .date {grid-row:span 2;align-self:start}
+  .price {font-weight:550;font-size:.85rem}
+  .price small {display:inline;font-size:inherit}
+  .guide,.editorial-grid,.team .editorial-grid,.enrollment,.coursegrid {grid-template-columns:1fr;gap:24px}
+  .guide {margin-top:1.5rem}
+  .guide p {margin:.45rem 0}
+  .coursegrid {margin-top:1.2rem}
+  .course h1 {font-size:clamp(1.9rem,7.4vw,2.9rem);max-width:100%}
+}
+/* Feedback for touch and keyboard stays legible without motion. */
+nav a:focus-visible,.agenda a:focus-visible h3,.feature:focus-visible .feature-name {
+  text-decoration:underline;
+}
+.agenda a:is(:focus-visible,:active) {background:#fff9ee}
+.button:is(:focus-visible,:active) {box-shadow:inset 0 0 0 2px var(--ink)}
+
+@media (hover:hover) and (pointer:fine) {
+  nav a:hover,.agenda a:hover h3,.feature:hover .feature-name {text-decoration:underline}
+  .button:hover {box-shadow:inset 0 0 0 2px var(--ink)}
+  .agenda a:hover {background:#fff9ee}
+  .guide article:hover {border-top-color:var(--accent)}
+}
+
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .feature,.agenda a,.guide article {transition:background-color 220ms ease,box-shadow 220ms ease,border-color 220ms ease}
+  .scan {transition:transform 520ms cubic-bezier(.2,.75,.25,1),opacity 320ms ease}
+  .feature .stamp,.agenda .entry,.button,.guide a {
+    transition:transform 240ms cubic-bezier(.2,.75,.25,1);
+  }
+  .button {transition-property:transform,box-shadow}
+  .feature {transform:translateY(0);transition-property:transform,box-shadow,background-color}
+  .feature:hover {transform:translateY(-4px);box-shadow:0 14px 28px #16232b26;background-color:#20333d}
+  .feature:hover .scan {transform:rotate(29deg) scale(1.14);opacity:1}
+  .feature:hover .stamp {transform:translateY(-4px)}
+  .guide a:hover {transform:translateY(-2px)}
+  .agenda a:hover .agenda-link {transform:translateX(4px)}
+  .agenda a:hover {box-shadow:inset 3px 0 var(--accent)}
+  .button:hover {transform:translateY(-2px)}
+  .wide-nav a {position:relative}
+  .wide-nav a::after {
+    content:"";
+    position:absolute;
+    inset:auto 0 7px;
+    height:2px;
+    background:currentColor;
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform 200ms ease;
+  }
+  .wide-nav a:hover {text-decoration:none}
+  .wide-nav a:hover::after {transform:scaleX(1)}
+}
+
+@media print {
+  header,footer,.button,.skip,.back,.download {display:none}
+  .coursegrid {display:block}
+  main>section {padding:0}
+}
+
+[hidden] {display:none !important}
+.sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.reading-progress {
+  position:fixed;
+  inset:0 0 auto;
+  height:3px;
+  background:#f86e41;
+  box-shadow:0 1px 0 #16232b65;
+  z-index:10;
+  pointer-events:none;
+  transform:scaleX(var(--progress,0));
+  transform-origin:left;
+}
+.feature-label {display:flex;align-items:center;gap:.6rem}
+.pulse {
+  width:.5rem;
+  aspect-ratio:1;
+  flex:none;
+  background:var(--accent);
+  border-radius:50%;
+}
+.agenda-filters {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  position:relative;
+  isolation:isolate;
+  max-width:30rem;
+  margin-bottom:1.15rem;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+.agenda-filters::before {
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:25%;
+  height:3px;
+  background:#b24224;
+  transform:translateX(calc(var(--filter-index,0) * 100%));
+}
+.agenda-filters button {
+  background:transparent;
+  color:var(--ink);
+  border:0;
+  min-height:44px;
+  font:inherit;
+  font-weight:650;
+  font-size:.9rem;
+  cursor:pointer;
+}
+.agenda-filters button[aria-pressed="true"] {font-weight:800}
+.agenda-filters button:focus-visible {outline-offset:-4px}
+.agenda a {position:relative;background:white}
+.agenda-end {display:grid;gap:.35rem}
+.agenda-link {font-size:.85rem;font-weight:750;text-decoration:underline;text-underline-offset:.2em}
+.journey {display:block;max-width:58rem}
+.journey details {
+  position:relative;
+  padding-left:1.6rem;
+  border-left:2px solid #adb3af;
+}
+.journey details[open] {border-left-color:var(--accent)}
+.journey summary {
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  list-style:none;
+  padding-block:.8rem;
+  width:100%;
+}
+.journey summary::-webkit-details-marker {display:none}
+.journey summary small {display:block;font-weight:650}
+.journey summary strong {font-size:clamp(1.05rem,2vw,1.4rem)}
+.journey summary::after {
+  content:"";
+  width:.56rem;
+  height:.56rem;
+  margin-left:auto;
+  margin-right:.3rem;
+  flex:none;
+  border-right:2px solid currentColor;
+  border-bottom:2px solid currentColor;
+  transform:rotate(45deg);
+}
+.journey details[open] summary::after {transform:rotate(225deg)}
+.journey-point {
+  position:absolute;
+  left:-.38rem;
+  width:.65rem;
+  aspect-ratio:1;
+  background:#adb3af;
+  border-radius:50%;
+}
+.journey details[open] .journey-point {background:var(--accent)}
+.journey-content {padding:0 1rem 1rem 0}
+.journey-content a {margin-right:1rem}
+#metodologia article {padding-left:1rem;border-left:2px solid var(--line)}
+#metodologia [data-count] {font-variant-numeric:tabular-nums}
+.program-module {border-top:1px solid var(--line)}
+.program-module summary {display:list-item;padding:.8rem 0}
+.program-module>div {padding:0 .8em .65rem 1em}
+.program-module+ p {margin-top:1rem}
+.mobile-course-action {display:none}
+#alert-confirmation {font-weight:750}
+#alert-confirmation::before {
+  content:"";
+  display:inline-block;
+  width:.45rem;
+  height:.8rem;
+  margin-right:.7em;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.form-error:empty {display:none}
+@media (min-width:851px) {
+  .coursegrid {grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr)}
+  .coursefacts {grid-column:2;grid-row:1;position:sticky;top:1rem}
+  .program {grid-column:1;grid-row:1}
+}
+@media (max-width:640px) {
+  .agenda-end {grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .8rem}
+  .agenda-filters button {padding-inline:.25rem}
+  body:has(.mobile-course-action) {padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+  .mobile-course-action {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.65rem;
+    position:fixed;
+    inset:auto 0 0;
+    z-index:4;
+    background:var(--paper);
+    border-top:1px solid var(--line);
+    padding:.55rem var(--margin) calc(.55rem + env(safe-area-inset-bottom));
+  }
+  .mobile-course-action small {display:block}
+  .mobile-course-action .button {font-size:.89rem;padding:.55rem .7rem}
+}
+@media (hover:hover) and (pointer:fine) {
+  #metodologia article:hover {border-left-color:var(--accent)}
+  .agenda a:hover {z-index:1;box-shadow:0 0 0 1px var(--accent),0 5px 14px #16232b18}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hero .intro>* {animation:hero-entry 370ms ease-out backwards}
+  .hero .intro>h1 {animation-delay:100ms}
+  .hero .intro>.lead {animation-delay:200ms}
+  .hero .intro>.hero-actions {animation-delay:300ms}
+  .pulse {animation:pulse 1.35s ease-out 3}
+  .agenda-filters::before,.journey summary::after {transition:transform 220ms ease}
+  .agenda a,.agenda-link,#metodologia article {transition:transform 220ms ease,box-shadow 220ms ease,border-color 220ms ease}
+  #alert-confirmation:not([hidden]) {animation:hero-entry 240ms ease-out}
+  @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+    :is(.journey,.program) details {interpolate-size:allow-keywords}
+    :is(.journey,.program) details::details-content {
+      block-size:0;
+      overflow:clip;
+      transition:block-size 230ms ease,content-visibility 230ms allow-discrete;
+    }
+    :is(.journey,.program) details[open]::details-content {block-size:auto}
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .agenda a:hover {transform:translateY(-4px)}
+}
+@keyframes hero-entry {
+  from {opacity:.35;transform:translateY(15px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes pulse {
+  from {box-shadow:0 0 0 0 #f86e4280}
+  to {box-shadow:0 0 0 9px #f86e4200}
+}
+@media print {
+  .reading-progress,.mobile-course-action,.agenda-filters {display:none}
+  body:has(.mobile-course-action) {padding:0}
+  .coursefacts {position:static}
+  .program-module::details-content {content-visibility:visible;display:block;block-size:auto}
+}
+
+.calendar-subscription {
+  margin-top:1.75rem;
+  padding:clamp(1.1rem,3vw,2rem);
+  background:var(--paper);
+  scroll-margin-top:1rem;
+}
+.calendar-subscription p {margin:.65rem 0 1rem;max-width:65ch}
+.calendar-subscription details {margin-top:.5rem}
+.calendar-subscription summary {display:list-item;padding:.65rem 0}
+.calendar-subscription label {display:block;font-weight:700;margin-bottom:.35rem}
+.calendar-copy {display:flex;flex-wrap:wrap;gap:.5rem;max-width:44rem}
+.calendar-copy input {
+  min-width:0;
+  flex:1 1 17rem;
+  padding:.65rem;
+  font:inherit;
+  border:1px solid #657179;
+  border-radius:3px;
+}
+.calendar-copy button {font:inherit;font-weight:750;cursor:pointer;border:0}
+#calendar-copy-status:empty {display:none}
+
+.coursefacts .calendar-picker {margin-top:1rem}
+.coursefacts .calendar-picker>summary {
+  display:flex;
+  justify-content:space-between;
+  gap:.65rem;
+  list-style:none;
+  text-align:left;
+}
+.calendar-picker>summary::-webkit-details-marker {display:none}
+.calendar-picker>summary::after {
+  content:"";
+  width:.45em;
+  height:.45em;
+  flex:none;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.calendar-picker[open]>summary::after {transform:rotate(225deg)}
+.calendar-options {display:grid;gap:.35rem}
+.calendar-option {padding:.45rem .65rem;border:1px solid transparent}
+.calendar-recommended {background:#fff9ee;border-color:var(--line)}
+.calendar-option-link,.calendar-all {display:inline-flex;align-items:center;min-height:44px;font-weight:750}
+.calendar-picker .calendar-option p {margin:0 0 .45rem;font-size:.88rem}
+.calendar-picker .calendar-deadlines {margin-top:0;border:0}
+.calendar-picker .calendar-deadlines summary {padding:.55rem 0;font-size:.88rem}
+.calendar-deadlines ul {margin:0;padding-inline-start:1.1rem;font-size:.88rem}
+.calendar-deadlines li a {display:inline-flex;align-items:center;min-height:44px}
+.calendar-all {margin:.35rem 0;font-size:.88rem}

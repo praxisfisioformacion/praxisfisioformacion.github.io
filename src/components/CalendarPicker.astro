@@ -1,0 +1,58 @@
+---
+import { calendarBase, deadlinesFor, googleCalendarUrl } from '../lib/calendar.js';
+
+const { course } = Astro.props;
+const base = calendarBase(Astro.site);
+const courseUrl = new URL('cursos/' + course.slug + '/', base).href;
+const agendaUrl = new URL('calendario/' + course.slug + '-agenda.ics', base).href;
+const appleUrl = agendaUrl.replace(/^https?:/, 'webcal:');
+const googleClasses = googleCalendarUrl({
+  title: course.short,
+  start: course.start,
+  end: course.end,
+  details: 'Consulta horarios, sede y modalidad en la ficha del curso.\n' + courseUrl,
+});
+const googleDeadlines = deadlinesFor(course).filter(({ date }) => date).map(({ label, date }) => ({
+  label,
+  href: googleCalendarUrl({
+    title: label + ' · Fecha prevista · ' + course.short,
+    start: date,
+    details: 'Verifica este plazo en la ficha y en el portal de la UMA.\n' + courseUrl + '#acceso\nhttps://www.titulacionespropias.uma.es/',
+  }),
+}));
+---
+
+<details class="calendar-picker">
+  <summary>Guardar fechas en mi calendario</summary>
+  <div class="calendar-options">
+    <div class="calendar-option" data-calendar-platform="file">
+      <a class="calendar-option-link" href={agendaUrl} download>Descargar para mi calendario</a>
+      <p>Añade las clases y los plazos de inscripción a la agenda que uses.</p>
+    </div>
+    <div class="calendar-option" data-calendar-platform="apple">
+      <a class="calendar-option-link" href={appleUrl}>Calendario de Apple</a>
+      <p>Suscríbete a las clases y a los plazos de este curso.</p>
+    </div>
+    <div class="calendar-option" data-calendar-platform="google">
+      <a class="calendar-option-link" href={googleClasses}>Guardar clases en Google Calendar</a>
+      {googleDeadlines.length > 0 && <details class="calendar-deadlines">
+        <summary>Añadir plazos a Google Calendar</summary>
+        <ul>{googleDeadlines.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+      </details>}
+    </div>
+  </div>
+  <a class="calendar-all" href={new URL('#suscripcion-calendario', base).href}>Ver calendario de todas las formaciones</a>
+</details>
+
+<script>
+  const options = document.querySelector('.calendar-options');
+  const platform = navigator.userAgent;
+  const apple = /iPhone|iPad|iPod|Mac/i.test(platform);
+  const google = /Android|CrOS|Chrome OS/i.test(platform);
+  const choice = apple ? 'apple' : google ? 'google' : 'file';
+  const recommended = options?.querySelector<HTMLElement>('[data-calendar-platform="' + choice + '"]');
+  if (recommended) {
+    options?.prepend(recommended);
+    recommended.classList.add('calendar-recommended');
+  }
+</script>
