@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Consola de ecografía | Praxis Fisioformación</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=sondas">
+<link rel="stylesheet" href="style.css?v=unidad">
 <script defer src="simulador.js?v=sondas"></script>
 </head>
 <body>
@@ -32,12 +32,43 @@
         <canvas id="capture" width="640" height="420" aria-label="Captura fija de la ecografía"></canvas>
         <p class="readout" id="capture-settings"></p>
       </figure>
-      <section class="practice">
-        <h2>Prácticas</h2>
-        <details><summary>Enfocar el nervio</summary><p>Activa «Ver anatomía». Desplaza el foco por encima y por debajo del nervio y compara cómo se distinguen los fascículos. Repite con una frecuencia mayor.</p></details>
-        <details><summary>Comparar superficie y profundidad</summary><p>Aumenta la profundidad a 6 cm y compara 5 y 17 MHz. A 17 MHz los ecos superficiales se distinguen mejor, mientras que los profundos se atenúan y pierden detalle.</p></details>
-        <details><summary>Reducir el exceso de ganancia</summary><p>Sube la ganancia general hasta que el granulado oculte detalle en el fondo. Bájala poco a poco hasta recuperar contraste. Si la imagen queda oscura, ajusta las bandas de TGC de la zona que quieras ver.</p></details>
-        <details><summary>Corregir aliasing</summary><p>Activa Doppler color y baja la PRF hasta ver un cambio de color en el centro del vaso durante el pulso. Sube la PRF hasta que desaparezca. Después aumenta la ganancia Doppler para ver cómo el color rebasa la pared.</p></details>
+      <section class="practice" aria-labelledby="study-title">
+        <h2 id="study-title">Uso básico del ecógrafo</h2>
+        <p class="study-intro">Al terminar esta unidad podrás elegir una sonda, ajustar la imagen para distinguir una estructura y explorar el flujo de un vaso. Abre cada apartado y observa en el monitor el efecto de un mando cada vez.</p>
+        <details open><summary>Leer la pantalla y manejar el teclado</summary>
+          <p>La parte superior del corte corresponde a la superficie. Sigue la regla de la derecha hacia abajo para leer la profundidad en centímetros. El triángulo señala el foco. Bajo la imagen aparecen los ajustes activos.</p>
+          <p><strong>Modo B.</strong> El brillo representa la intensidad del eco recibido. Activa <strong>Ver anatomía</strong> para localizar tres referencias en este corte: la luz oscura del vaso, el patrón fascicular del nervio y las bandas del músculo.</p>
+          <p><strong>Ruedas y deslizadores.</strong> Arrastra una rueda hacia arriba o a la derecha para aumentar su valor. Para un ajuste fino, selecciona el mando y pulsa las flechas del teclado. Los seis deslizadores verticales actúan sobre distintas profundidades.</p>
+        </details>
+        <details><summary>Elegir la sonda y la frecuencia</summary>
+          <p><strong>Lineal.</strong> Muestra un campo rectangular. En esta consola permite explorar de 2 a 6 cm y seleccionar de 5 a 17 MHz. Empieza con ella para estudiar los fascículos del nervio superficial.</p>
+          <p><strong>Convexa.</strong> Abre un campo en abanico que se ensancha en profundidad. Aquí permite explorar de 4 a 16 cm con frecuencias de 2 a 6 MHz. Al seleccionarla verás más tejido profundo y menos detalle fino.</p>
+          <p><strong>Frecuencia.</strong> Una frecuencia alta distingue mejor estructuras pequeñas cerca de la superficie y se atenúa más al atravesar tejido. Para aislar este efecto, mantén la lineal a 6 cm y gira solo la rueda de frecuencia. Observa primero la fascia superficial y después el fondo.</p>
+        </details>
+        <details><summary>Encuadrar con profundidad y foco</summary>
+          <p><strong>Profundidad.</strong> Determina hasta dónde llega el campo visible. Auméntala hasta incluir la estructura y una franja de tejido por debajo. Si queda demasiado espacio en el fondo, redúcela: en el simulador el objetivo ocupará más pantalla y conservará sus proporciones.</p>
+          <p><strong>Foco.</strong> Marca la profundidad a la que el haz es más estrecho y mejora la distinción lateral entre ecos próximos. Coloca el triángulo a la altura del nervio y desplázalo después hacia el fondo. Observa dónde se separan mejor los fascículos.</p>
+        </details>
+        <details><summary>Ajustar el brillo y el contraste</summary>
+          <p><strong>Ganancia general.</strong> Amplifica los ecos recibidos en todo el corte. Si toda la imagen está oscura, súbela gradualmente. Con ganancia excesiva se aclaran también el granulado y la luz del vaso, y cuesta distinguir sus límites.</p>
+          <p><strong>TGC.</strong> Compensa la pérdida de señal por profundidad. Si la superficie ya se ve bien y el fondo está oscuro, sube los últimos deslizadores. El primero actúa cerca de la sonda y el sexto en la zona más profunda del campo visible.</p>
+          <p><strong>Rango dinámico.</strong> Regula cómo se distribuyen las intensidades entre negro y blanco. Al aumentarlo aparecen transiciones de gris más suaves. Al reducirlo aumenta el contraste entre tejidos. Fíjate en las bandas musculares mientras giras la rueda.</p>
+        </details>
+        <details><summary>Situar e interpretar el Doppler color</summary>
+          <p><strong>Doppler color.</strong> Superpone información de flujo sobre el modo B dentro de la caja. Actívalo y centra la caja sobre el vaso. El color varía con el pulso simulado.</p>
+          <p><strong>Trackball y caja.</strong> Arrastra la bola o la propia caja para desplazarla. En «Ajustar caja de color» puedes precisar su centro, anchura y altura. Desplázala fuera del vaso y vuelve a incluirlo para reconocer dónde se está tomando la muestra.</p>
+          <p><strong>Invertir mapa.</strong> Intercambia los colores asignados al flujo que se acerca a la sonda y al que se aleja. Consulta la leyenda tras invertirlo: la sangre sigue moviéndose en la misma dirección aunque cambie su color.</p>
+        </details>
+        <details><summary>Regular la señal Doppler</summary>
+          <p><strong>Ganancia Doppler.</strong> Ajusta la sensibilidad del color. Súbela hasta ver flujo en la luz y observa qué ocurre si sigues aumentando: el color puede desbordar la pared. Redúcela hasta que el contorno vuelva a distinguirse.</p>
+          <p><strong>Escala PRF.</strong> Es la frecuencia de repetición de pulsos. Una escala demasiado baja para el flujo muestreado produce <em>aliasing</em>: durante el pico del pulso, parte de la señal salta al otro extremo del mapa. Sube la PRF y observa cómo desaparece ese cambio de color.</p>
+          <p><strong>Filtro de pared.</strong> Elimina señales Doppler de baja frecuencia. Ayuda a suprimir el movimiento lento de los tejidos, pero un ajuste elevado puede eliminar también flujo lento. En esta escena observa la pérdida de color cerca de la pared del vaso.</p>
+        </details>
+        <details><summary>Congelar, comparar y volver al inicio</summary>
+          <p><strong>Congelar</strong> detiene el fotograma y permite examinar un instante del pulso. Pulsa <strong>Reanudar</strong> para volver a la adquisición y ajustar los mandos.</p>
+          <p><strong>Comparar</strong> guarda una referencia con sus ajustes. Para comprobar lo aprendido, captura el nervio con la lineal, cambia solo el foco y decide en qué imagen se distinguen mejor los fascículos. Puedes cerrar la comparación cuando termines.</p>
+          <p><strong>Restablecer</strong> recupera la sonda lineal y los valores iniciales, cierra la referencia y devuelve el monitor al directo.</p>
+        </details>
       </section>
     </section>
     <aside class="console" aria-label="Controles del ecógrafo">

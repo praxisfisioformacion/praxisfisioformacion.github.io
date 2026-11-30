@@ -323,3 +323,7 @@ figcaption { display: flex; align-items: center; min-height: 48px; font-weight: 
 .hardware-keys #freeze[aria-pressed=true] { background: var(--orange); }
 #ball-help { margin-top: 10px; font-size: .76rem; line-height: 1.45; }
 @media(min-width:801px) { .console { display:grid; } .console .transport { order: 1; } .console .tgc { order: 2; } }
+
+.study-intro { max-width: 64ch; margin: 0 0 14px; font-size: .92rem; line-height: 1.55; }
+.practice details[open] { padding-bottom: 6px; }
+.practice details[open] summary { color: var(--ink); }
