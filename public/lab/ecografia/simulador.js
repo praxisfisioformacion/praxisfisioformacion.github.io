@@ -5,7 +5,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const mix = (start, end, amount) => start + (end - start) * amount;
 const format = (value, digits = 1) => value.toLocaleString('es-ES', { maximumFractionDigits: digits });
 const defaults = {
-  gain: 50, depth: 4, focus: 2, frequency: 10, range: 60,
+  probe: 'linear', gain: 50, depth: 4, focus: 2, frequency: 10, range: 60,
   color: false, dopplerGain: 48, prf: 3, wall: 90, invert: false,
   boxX: 4.65, boxZ: 1.65, boxW: 2.44, boxH: 1.64, labels: false,
   ...Object.fromEntries(Array.from({ length: 6 }, (_, index) => ['tgc' + index, 0]))
@@ -20,8 +20,6 @@ const centerX = 3.2;
 const widthPerDepth = 6.4 / defaults.depth;
 const viewWidth = () => state.depth * widthPerDepth;
 const viewLeft = () => centerX - viewWidth() / 2;
-const sceneWidth = maxDepth * widthPerDepth;
-const sceneLeft = centerX - sceneWidth / 2;
 let frozen = false;
 let comparing = false;
 let frame = 0;
@@ -133,6 +131,16 @@ addControls('box-controls', [
 ]);
 
 function sync() {
+  const convex = state.probe === 'convex';
+  $('depth').min = convex ? 4 : 2;
+  $('depth').max = convex ? 16 : 6;
+  $('frequency').min = convex ? 2 : 5;
+  $('frequency').max = convex ? 6 : 17;
+  $('probe-name').textContent = convex ? 'Sonda convexa' : 'Sonda lineal';
+  for (const id of ['linear', 'convex']) {
+    $(id).disabled = frozen;
+    $(id).setAttribute('aria-pressed', String(state.probe === id));
+  }
   state.focus = Math.min(state.focus, state.depth);
   const boxLimit = 2 * centerX;
   state.boxW = Math.min(state.boxW, boxLimit);
@@ -235,20 +243,43 @@ function echo(x, z) {
   return clamp(amplitude, 0, 255);
 }
 
-const fieldWidth = 1153;
-const fieldHeight = 720;
-const field = new Uint8Array(fieldWidth * fieldHeight);
-for (let row = 0; row < fieldHeight; row++) {
-  for (let col = 0; col < fieldWidth; col++) {
-    field[row * fieldWidth + col] = echo(sceneLeft + col * sceneWidth / (fieldWidth - 1), row * maxDepth / (fieldHeight - 1));
+function makeField(depth, fieldWidth, fieldHeight) {
+  const width = depth * widthPerDepth;
+  const left = centerX - width / 2;
+  const field = new Uint8Array(fieldWidth * fieldHeight);
+  for (let row = 0; row < fieldHeight; row++) {
+    for (let col = 0; col < fieldWidth; col++) {
+      field[row * fieldWidth + col] = echo(left + col * width / (fieldWidth - 1), row * depth / (fieldHeight - 1));
+    }
   }
+  return { field, fieldWidth, fieldHeight, width, left, depth };
+}
+
+const fields = { linear: makeField(maxDepth, 1153, 720) };
+const scanLayer = document.createElement('canvas');
+scanLayer.width = area.w;
+scanLayer.height = area.h;
+const scanCtx = scanLayer.getContext('2d');
+
+function sector() {
+  const path = new Path2D();
+  const x = area.x + area.w / 2;
+  const y = area.y - 36;
+  const angle = Math.PI * .225;
+  path.arc(x, y, area.h + 36, Math.PI / 2 - angle, Math.PI / 2 + angle);
+  path.arc(x, y, 50, Math.PI / 2 + angle, Math.PI / 2 - angle, true);
+  path.closePath();
+  return path;
 }
 
 const bImage = ctx.createImageData(area.w, area.h);
 function buildBMode() {
+  const convex = state.probe === 'convex';
+  if (convex && !fields.convex) fields.convex = makeField(16, 1025, 641);
+  const { field, fieldWidth, fieldHeight, width: sceneWidth, left: sceneLeft, depth: fieldDepth } = fields[state.probe];
   const pixels = bImage.data;
   const contrast = 60 / state.range;
-  const frequency = (state.frequency - 5) / 12;
+  const frequency = convex ? (state.frequency - 2) / 12 : (state.frequency - 5) / 12;
   const gain = (state.gain - 50) / 50;
   const left = viewLeft();
   const width = viewWidth();
@@ -260,7 +291,7 @@ function buildBMode() {
   for (let y = 0; y < area.h; y++) {
     const fraction = y / (area.h - 1);
     const z = fraction * state.depth;
-    const fieldY = Math.round(z * (fieldHeight - 1) / maxDepth);
+    const fieldY = Math.round(z * (fieldHeight - 1) / fieldDepth);
     const row = fieldY * fieldWidth;
     const band = clamp(fraction * 6 - .5, 0, 5);
     const low = Math.floor(band);
@@ -401,7 +432,7 @@ function drawAnnotations() {
 }
 
 function settingsText() {
-  const settings = `B · Ganancia ${state.gain} % · Profundidad ${format(state.depth)} cm · Foco ${format(state.focus)} cm · ${state.frequency} MHz · ${state.range} dB`;
+  const settings = `${$('probe-name').textContent} · B · Ganancia ${state.gain} % · Profundidad ${format(state.depth)} cm · Foco ${format(state.focus)} cm · ${state.frequency} MHz · ${state.range} dB`;
   return state.color ? settings + ` · Color · PRF ${format(state.prf)} kHz` : settings;
 }
 
@@ -423,11 +454,17 @@ function drawPraxisMark() {
 }
 
 function draw() {
-  if (dirty) buildBMode();
+  if (dirty) {
+    buildBMode();
+    scanCtx.putImageData(bImage, 0, 0);
+  }
   ctx.fillStyle = '#080c10';
   ctx.fillRect(0, 0, screen.width, screen.height);
-  ctx.putImageData(bImage, area.x, area.y);
+  ctx.save();
+  if (state.probe === 'convex') ctx.clip(sector());
+  ctx.drawImage(scanLayer, area.x, area.y);
   if (state.color) drawDoppler();
+  ctx.restore();
   drawAnnotations();
   drawPraxisMark();
   if (dirty) $('readout').textContent = settingsText();
@@ -454,6 +491,17 @@ function toggleSetting(key) {
   state[key] = !state[key];
   sync();
   requestDraw();
+}
+
+for (const probe of ['linear', 'convex']) {
+  $(probe).addEventListener('click', () => {
+    if (state.probe === probe || frozen) return;
+    const convex = probe === 'convex';
+    Object.assign(state, { probe, depth: convex ? 10 : defaults.depth,
+      focus: convex ? 5 : defaults.focus, frequency: convex ? 4 : defaults.frequency });
+    sync();
+    requestDraw();
+  });
 }
 
 $('b-mode').addEventListener('click', () => {

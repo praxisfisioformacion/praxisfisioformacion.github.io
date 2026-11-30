@@ -318,7 +318,8 @@ figcaption { display: flex; align-items: center; min-height: 48px; font-weight: 
 .hardware-keys { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 .hardware-keys button { font-size: .76rem; padding: 6px; border-radius: 9px; }
 .hardware-keys #freeze { grid-row: span 2; background: #fee9bc; color: var(--ink); }
-.hardware-keys #freeze::before { display: block; content: '❄'; font-size: 1.7rem; }
+.hardware-keys #freeze::before { display: block; content: ''; width: 26px; height: 26px; margin: 0 auto 4px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316232b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='arm' d='M12 12V2m-3 3 3 3 3-3'/%3E%3Cuse href='%23arm' transform='rotate(60 12 12)'/%3E%3Cuse href='%23arm' transform='rotate(120 12 12)'/%3E%3Cuse href='%23arm' transform='rotate(180 12 12)'/%3E%3Cuse href='%23arm' transform='rotate(240 12 12)'/%3E%3Cuse href='%23arm' transform='rotate(300 12 12)'/%3E%3C/svg%3E"); }
 .hardware-keys #freeze[aria-pressed=true] { background: var(--orange); }
 #ball-help { margin-top: 10px; font-size: .76rem; line-height: 1.45; }
 @media(min-width:801px) { .console { display:grid; } .console .transport { order: 1; } .console .tgc { order: 2; } }

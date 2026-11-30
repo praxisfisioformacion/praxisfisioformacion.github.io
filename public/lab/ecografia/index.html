@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Consola de ecografía | Praxis Fisioformación</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script defer src="simulador.js"></script>
+<link rel="stylesheet" href="style.css?v=sondas">
+<script defer src="simulador.js?v=sondas"></script>
 </head>
 <body>
 <header class="brandbar">
@@ -23,7 +23,7 @@
   <div class="workstation">
     <section class="view" aria-label="Monitor ecográfico">
       <div class="monitor">
-        <div class="monitor-bar"><span>Sonda lineal · Corte transversal simulado</span><strong id="status">En directo</strong></div>
+        <div class="monitor-bar"><span><span id="probe-name">Sonda lineal</span> · Corte transversal simulado</span><strong id="status">En directo</strong></div>
         <canvas id="screen" width="640" height="420" aria-label="Ecografía simulada con músculo, vaso y nervio"></canvas>
         <div id="readout" class="readout"></div>
       </div>
@@ -43,6 +43,7 @@
     <aside class="console" aria-label="Controles del ecógrafo">
       <div class="console-head"><h2>Teclado del ecógrafo</h2><button id="reset" type="button">Restablecer</button></div>
       <p class="dial-help">Arrastra las ruedas hacia arriba o a la derecha para subir el valor. También puedes usar las flechas del teclado.</p>
+      <fieldset><legend>Sonda</legend><div class="mode-keys"><button type="button" id="linear" aria-pressed="true">Lineal</button><button type="button" id="convex" aria-pressed="false">Convexa</button></div></fieldset>
       <fieldset><legend>Modo B</legend><div id="b-controls" class="control-grid"></div></fieldset>
       <fieldset class="tgc"><legend>TGC <small>De superficie a fondo</small></legend><div id="tgc-controls" class="control-grid"></div></fieldset>
       <fieldset><legend>Modo de imagen</legend>
