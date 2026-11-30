@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola de ecografía | Praxis Fisioformación</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="simulador.js"></script>
+</head>
+<body>
+<header class="brandbar">
+  <div class="shell">
+    <img class="brand" src="assets/praxis.png" width="810" height="166" alt="Praxis Fisioformación">
+  </div>
+</header>
+<main class="shell">
+  <div class="masthead">
+    <p class="discipline">Ecografía musculoesquelética</p>
+    <h1>Consola de ecografía</h1>
+  </div>
+  <div class="workstation">
+    <section class="view" aria-label="Monitor ecográfico">
+      <div class="monitor">
+        <div class="monitor-bar"><span>Sonda lineal · Corte transversal simulado</span><strong id="status">En directo</strong></div>
+        <canvas id="screen" width="640" height="420" aria-label="Ecografía simulada con músculo, vaso y nervio"></canvas>
+        <div id="readout" class="readout"></div>
+      </div>
+      <figure id="reference" hidden>
+        <figcaption>Captura de referencia</figcaption>
+        <canvas id="capture" width="640" height="420" aria-label="Captura fija de la ecografía"></canvas>
+        <p class="readout" id="capture-settings"></p>
+      </figure>
+      <section class="practice">
+        <h2>Prácticas</h2>
+        <details><summary>Enfocar el nervio</summary><p>Activa «Ver anatomía». Desplaza el foco por encima y por debajo del nervio y compara cómo se distinguen los fascículos. Repite con una frecuencia mayor.</p></details>
+        <details><summary>Comparar superficie y profundidad</summary><p>Aumenta la profundidad a 6 cm y compara 5 y 17 MHz. A 17 MHz los ecos superficiales se distinguen mejor, mientras que los profundos se atenúan y pierden detalle.</p></details>
+        <details><summary>Reducir el exceso de ganancia</summary><p>Sube la ganancia general hasta que el granulado oculte detalle en el fondo. Bájala poco a poco hasta recuperar contraste. Si la imagen queda oscura, ajusta las bandas de TGC de la zona que quieras ver.</p></details>
+        <details><summary>Corregir aliasing</summary><p>Activa Doppler color y baja la PRF hasta ver un cambio de color en el centro del vaso durante el pulso. Sube la PRF hasta que desaparezca. Después aumenta la ganancia Doppler para ver cómo el color rebasa la pared.</p></details>
+      </section>
+    </section>
+    <aside class="console" aria-label="Controles del ecógrafo">
+      <div class="console-head"><h2>Teclado del ecógrafo</h2><button id="reset" type="button">Restablecer</button></div>
+      <p class="dial-help">Arrastra las ruedas hacia arriba o a la derecha para subir el valor. También puedes usar las flechas del teclado.</p>
+      <fieldset><legend>Modo B</legend><div id="b-controls" class="control-grid"></div></fieldset>
+      <fieldset class="tgc"><legend>TGC <small>De superficie a fondo</small></legend><div id="tgc-controls" class="control-grid"></div></fieldset>
+      <fieldset><legend>Modo de imagen</legend>
+        <div class="mode-keys">
+          <button id="b-mode" type="button" aria-pressed="true">Modo B</button>
+          <button id="color" type="button" aria-pressed="false">Doppler color</button>
+        </div>
+        <div id="doppler-panel" hidden>
+          <div id="d-controls" class="control-grid"></div>
+          <button id="invert" type="button" aria-pressed="false">Invertir mapa</button>
+          <div id="legend" class="color-legend"><span>Se acerca</span><span class="swatch"></span><span>Se aleja</span></div>
+          <details><summary>Ajustar caja de color</summary>
+            <p>Arrastra la caja en la imagen o usa estos controles.</p>
+            <div id="box-controls" class="control-grid"></div>
+          </details>
+        </div>
+      </fieldset>
+      <fieldset class="transport"><legend>Posición y captura</legend>
+        <div class="transport-layout"><div class="ball-unit"><button id="trackball" type="button" aria-label="Trackball de la caja Doppler" aria-describedby="ball-help"></button><span>Trackball</span></div>
+      <div class="hardware-keys">
+        <button class="primary" id="freeze" type="button" aria-pressed="false">Congelar</button>
+        <button id="compare" type="button" aria-pressed="false">Comparar</button>
+        <button id="labels" type="button" aria-pressed="false">Ver anatomía</button>
+      </div>
+        </div><p id="ball-help">En Doppler, arrastra la bola o usa las flechas para mover la caja de color.</p>
+      </fieldset>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
