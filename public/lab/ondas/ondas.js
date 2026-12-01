@@ -1,0 +1,204 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const fmt = (n, digits = 2) => n.toLocaleString('es-ES', { maximumFractionDigits: digits });
+const lessons = [
+  ['pulso','Pulso','¿Qué viaja por el medio?','Emite un pulso. Sigue primero la compresión y después la partícula naranja. Puedes detener el movimiento y avanzar despacio.','¿Dónde queda la partícula naranja cuando pasa el pulso?',['Cerca de su posición inicial','Al final del medio'],0,'Cada partícula vibra alrededor de su posición de equilibrio. La perturbación avanza gracias a la interacción entre partículas.'],
+  ['hercio','Hercio','Cuenta una vibración','Pulsa Iniciar a 1 Hz. Observa el emisor durante un segundo. Cambia a 2 Hz y detén el reloj al completar dos segundos.','A 2 Hz, ¿cuántas oscilaciones completa el emisor en 2 s?',['Una','Dos','Cuatro'],2,'Una oscilación completa vuelve a la misma posición y fase. Un hercio equivale a un ciclo por segundo. El periodo es la duración de un ciclo: T = 1/f.'],
+  ['longitud','Longitud de onda','Mide entre dos compresiones','Inicia el tren de ondas. Espera a que llene el medio y pausa. Sitúa A y B sobre los centros de dos compresiones consecutivas. Repite al doble de frecuencia.','Si duplicas la frecuencia en el mismo medio, ¿qué ocurre con la separación?',['Se duplica','Se reduce a la mitad','Se mantiene'],1,'La longitud de onda es la distancia entre dos puntos consecutivos en la misma fase. También se puede medir entre dos rarefacciones consecutivas.'],
+  ['parametros','Parámetros','Cambia una propiedad cada vez','Observa arriba una instantánea del espacio y abajo la presión en un punto fijo a lo largo del tiempo. Cambia amplitud, frecuencia y velocidad por separado.','Al subir solo la amplitud, ¿qué cambia en la gráfica de presión?',['La altura de los picos','El tiempo entre picos','La velocidad de avance'],0,'La amplitud determina la magnitud de la oscilación. La frecuencia fija los ciclos por segundo. A frecuencia constante, una onda más rápida tiene mayor longitud de onda: c = f · λ.'],
+  ['ultrasonido','Ultrasonido','De un hercio a un megahercio','Prueba las escalas Hz, kHz y MHz. En tejido blando, compara 5 y 10 MHz. Lee la escala espacial y el tiempo físico: aquí las vibraciones se reproducen a cámara lenta.','Si a 5 MHz la longitud de onda es 0,308 mm, ¿cuánto mide a 10 MHz?',['0,616 mm','0,154 mm','0,308 mm'],1,'Un kHz son mil ciclos por segundo y un MHz, un millón. Por encima de 20 kHz hablamos de ultrasonido. Usamos 1540 m/s como velocidad aproximada en tejido blando.'],
+  ['eco','Eco','¿Por qué vuelve un eco?','Emite un pulso hacia la interfaz. Sigue el pulso incidente, el reflejado y el transmitido. Cambia el contraste de impedancias, la profundidad y la atenuación; vuelve a emitir.','Al duplicar la profundidad en el mismo medio, ¿cuándo regresa el eco?',['Al mismo tiempo','En la mitad de tiempo','En el doble de tiempo'],2,'La impedancia acústica es Z = ρ · c. Una diferencia mayor entre las impedancias refleja una fracción mayor de la intensidad. La atenuación reduce la intensidad durante el trayecto. Para localizar el reflector se cuenta la ida y la vuelta: d = c · t / 2.']
+];
+let step = 0, time = 0, running = false, previous = null, frame = 0;
+let s = {};
+const names = ['Hz','kHz','MHz'];
+const factors = [1,1000,1e6];
+const x0 = 59, x1 = 715, W = x1-x0;
+const dotX = .42;
+const tau = 2*Math.PI;
+const line = (x,y,u,v,color,extra='') => `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" ${extra}/>`;
+const text = (x,y,label,anchor='start') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text>`;
+const circle = (x,y,r,color) => `<circle cx="${x.toFixed(2)}" cy="${y}" r="${r}" fill="${color}"/>`;
+function physics(){
+  const ultra = step===4, echo = step===5;
+  const f = s.f * (ultra ? factors[s.band] : 1);
+  const c = ultra || echo ? 1540 : s.speed;
+  const span = echo ? .16 : ultra ? 1540*4/(5*factors[s.band]) : 8;
+  const rate = echo ? .00004 : ultra ? .7/(5*factors[s.band]) : 1;
+  return {f,c,span,rate,lambda:c/f};
+}
+function distance(m){
+  if(step===5) return fmt(m*100)+' cm';
+  if(step===4 && s.band===2) return fmt(m*1000,3)+' mm';
+  return fmt(m,3)+' m';
+}
+function duration(t){
+  if(step===5 || (step===4 && s.band===2)) return fmt(t*1e6,2)+' µs';
+  if(step===4 && s.band===1) return fmt(t*1000,2)+' ms';
+  return fmt(t,2)+' s';
+}
+function motion(x,t,p){
+  const age=t-x/p.c;
+  if(age<0) return 0;
+  if(step===0) return age<.65 ? Math.sin(tau*age/.65)*Math.sin(Math.PI*age/.65)**2 : 0;
+  return Math.sin(tau*p.f*age);
+}
+function stop(){running=false;previous=null;cancelAnimationFrame(frame);}
+function transport(){
+  $('play').textContent=running?'Pausar':time===0||time>=endTime()?(step===0||step===5?'Emitir un pulso':'Iniciar'):'Continuar';
+}
+function endTime(){
+  const p=physics();
+  if(step===0)return p.span/p.c+.7;
+  if(step===5)return Math.max(.16,2*s.depth/100)/p.c+.000009;
+  return Infinity;
+}
+function advance(dt){
+  time=Math.min(endTime(),time+dt);
+  if(time>=endTime())stop();
+  draw();
+}
+function tick(now){
+  if(!running)return;
+  if(previous!==null)advance(Math.min(.1,(now-previous)/1000)*physics().rate);
+  previous=now;
+  if(running)frame=requestAnimationFrame(tick);
+}
+function rewind(){stop();time=0;draw();}
+function drawEcho(p){
+  const d=s.depth/100, z1=1.5, z2=s.high?7.5:1.6;
+  const R=((z2-z1)/(z2+z1))**2;
+  const arrival=2*d/p.c;
+  const pos=x=>x0+x/p.span*W;
+  let svg=line(pos(d),32,pos(d),172,'#fef2da','stroke-dasharray="4 5"')+text(pos(d),23,'Interfaz','middle');
+  const travelled=time*p.c;
+  const paths=[
+    ['Incidente',55,travelled,1,travelled<=d,'#f86e41'],
+    ['Reflejado',101,2*d-travelled,R,travelled>=d&&travelled<=2*d,'#ffd3ab'],
+    ['Transmitido',147,travelled,1-R,travelled>=d,'#8bd2cc']
+  ];
+  for(const [name,y,x,fraction,visible,color] of paths){
+    svg+=line(x0,y+8,x1,y+8,'#46585f')+text(x0+3,y-6,name);
+    if(visible && x<=p.span){
+      const intensity=fraction*10**(-s.loss*travelled*100/10);
+      svg+=circle(pos(x),y+8,3+9*Math.sqrt(intensity),color);
+    }
+  }
+  const received=R*10**(-s.loss*2*d*100/10);
+  $('reading').textContent=`En la interfaz: ${fmt(100*R,2)} % reflejado · ${fmt(100*(1-R),2)} % transmitido. Eco ${time>=arrival?'recibido':'previsto'} a ${duration(arrival)} · Intensidad de retorno: ${fmt(100*received,3)} % de la inicial.`;
+  return svg;
+}
+function draw(){
+  const p=physics();
+  let svg='';
+  if(step===5)svg=drawEcho(p);
+  else{
+    svg+=text(x0,26,'Emisor')+text(x1,26,'Partículas del medio','end');
+    const spacing=W/80;
+    const amplitude=Math.min(20,.10*p.lambda/p.span*W)*s.amp;
+    for(let i=0;i<=80;i++){
+      const u=i/80;
+      const x=x0+W*u+motion(p.span*u,time,p)*amplitude;
+      for(let j=0;j<5;j++)svg+=circle(x,67+j*16,2.4,'#a5c1bd');
+    }
+    const tracked=x0+W*dotX;
+    svg+=line(tracked,48,tracked,151,'#ead2ae','stroke-dasharray="3 4"')+circle(tracked+motion(p.span*dotX,time,p)*amplitude,99,5,'#ff8150');
+    svg+=line(x0+motion(0,time,p)*amplitude,60,x0+motion(0,time,p)*amplitude,137,'#f86e41','stroke-width="5"');
+    if(step===2)for(const [id,color] of [['a','#ff875b'],['b','#fef2da']]){
+      const x=x0+W*s[id]/p.span;
+      svg+=line(x,40,x,164,color)+text(x,39,id.toUpperCase(),'middle');
+    }
+    const count=Math.floor(time*p.f+1e-8);
+    const readings=[
+      'El punto naranja identifica la misma partícula durante todo el recorrido.',
+      `Emisor: ${count} ciclos completos · Frecuencia: ${fmt(p.f)} Hz · Periodo: ${duration(1/p.f)}`,
+      `Separación entre A y B: ${distance(Math.abs(s.a-s.b))} · Velocidad del medio: ${p.c} m/s`,
+      `Velocidad: ${p.c} m/s · Longitud de onda: ${distance(p.lambda)} · Periodo: ${duration(1/p.f)}`,
+      `${fmt(p.f,0)} ciclos por segundo · λ = ${distance(p.lambda)} · ${p.f>20000?'Ultrasonido':'Por debajo del umbral de ultrasonido'} · 1 s de reproducción = ${duration(p.rate)} físicos`
+    ];
+    $('reading').textContent=readings[step];
+  }
+  svg+=line(x0,180,x1,180,'#c7d7d4');
+  for(let i=0;i<=4;i++){
+    const x=x0+W*i/4;
+    svg+=line(x,176,x,187,'#c7d7d4')+text(x,212,distance(p.span*i/4),'middle');
+  }
+  $('medium').innerHTML=svg;
+  $('clock').textContent='Tiempo físico · '+duration(time);
+  if(step===3)drawPlot(p);
+  transport();
+}
+function drawPlot(p){
+  const windowSize=2, start=Math.max(0,time-windowSize);
+  let points=[];
+  for(let i=0;i<=320;i++){
+    const t=start+windowSize*i/320, age=t-p.span*dotX/p.c;
+    if(t>time)break;
+    const pressure=age<0?0:s.amp*Math.cos(tau*p.f*age);
+    points.push((x0+W*i/320)+','+(58-34*pressure));
+  }
+  $('plot').innerHTML=line(x0,58,x1,58,'#80928f')+line(x0,12,x0,100,'#80928f')+text(x0-8,28,'+1','end')+text(x0-8,96,'−1','end')+text(x0,121,duration(start))+text(x1,121,duration(start+windowSize),'end')+`<polyline points="${points.join(' ')}" fill="none" stroke="#f86e41" stroke-width="3"/>`;
+}
+function slider(key,label,min,max,inc,unit){
+  const row=document.createElement('label');
+  const name=document.createElement('span');name.textContent=label;
+  const out=document.createElement('output');
+  const input=document.createElement('input');
+  Object.assign(input,{type:'range',min,max,step:inc,value:s[key],id:'ctl-'+key});
+  input.setAttribute('aria-label',label);
+  const update=()=>{out.value=fmt(s[key])+unit;input.setAttribute('aria-valuetext',out.value);};
+  input.oninput=()=>{
+    s[key]=Number(input.value);update();
+    if(key==='a'||key==='b')draw();
+    else rewind();
+  };
+  update();row.append(name,out,input);$('knobs').append(row);
+}
+function select(label,values,selected,onSelect){
+  const box=document.createElement('fieldset'),legend=document.createElement('legend'),options=document.createElement('div');
+  legend.textContent=label;options.className='options';
+  values.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{onSelect(i);controls();rewind();};options.append(b);});
+  box.append(legend,options);$('knobs').append(box);
+}
+function controls(){
+  $('knobs').replaceChildren();
+  if(step>0 && step<4)slider('f','Frecuencia',1,4,1,' Hz');
+  if(step===2){slider('a','Cursor A',0,8,.05,' m');slider('b','Cursor B',0,8,.05,' m');}
+  if(step===3){slider('amp','Amplitud relativa',.25,1,.05,'');slider('speed','Velocidad',2,6,.5,' m/s');}
+  if(step===4){
+    select('Unidad de frecuencia',names,s.band,i=>s.band=i);
+    slider('f','Frecuencia',1,10,1,' '+names[s.band]);}
+  if(step===5){
+    slider('depth','Profundidad de la interfaz',2,12,.5,' cm');
+    slider('loss','Atenuación del medio',0,1,.05,' dB/cm');
+    select('Impedancias a ambos lados (MRayl)',['Similares · 1,5 y 1,6','Diferentes · 1,5 y 7,5'],Number(s.high),i=>s.high=Boolean(i));
+  }
+}
+function enter(){
+  stop();
+  const index=lessons.findIndex(l=>l[0]===location.hash.slice(1));
+  step=index<0?0:index;time=0;
+  s={f:step===4?5:1,amp:.8,speed:4,band:2,a:2,b:5,depth:5,loss:.15,high:false};
+  const [id,short,title,task,question,answers,right,explanation]=lessons[step];
+  $('scene').textContent=step===5?'Recorrido del pulso':'Onda longitudinal';
+  $('number').textContent='Experimento '+(step+1)+' de 6';
+  $('title').textContent=title;$('task').textContent=task;$('question').textContent=question;
+  $('feedback').textContent='';$('concept').textContent='';$('answers').replaceChildren();
+  answers.forEach((answer,i)=>{const b=document.createElement('button');b.textContent=answer;b.onclick=()=>{
+    for(const other of $('answers').children)other.setAttribute('aria-pressed',String(other===b));
+    $('feedback').textContent=i===right?'Correcto.':'Vuelve a observar el experimento y prueba otra respuesta.';
+    $('concept').textContent=explanation;
+  };$('answers').append(b);});
+  [...$('steps').children].forEach((b,i)=>{if(step===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  $('next').hidden=step===5;$('next').textContent='Siguiente experimento →';$('console').hidden=step!==5;
+  $('plotbox').hidden=step!==3;controls();draw();
+}
+lessons.forEach(l=>{const b=document.createElement('button');b.textContent=l[1];b.onclick=()=>location.hash=l[0];$('steps').append(b);});
+$('next').onclick=()=>{if(step<5)location.hash=lessons[step+1][0];};
+$('play').onclick=()=>{if(running)stop();else{if(time>=endTime())time=0;running=true;previous=null;frame=requestAnimationFrame(tick);}transport();};
+$('frame').onclick=()=>{stop();if(time>=endTime())time=0;advance(physics().rate/20);};
+$('reset').onclick=enter;
+window.addEventListener('hashchange',enter);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();transport();}});
+enter();

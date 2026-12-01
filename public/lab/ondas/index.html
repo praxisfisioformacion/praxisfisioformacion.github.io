@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="ondas.js"></script></head>
+<body><header><div class="shell"><img src="assets/praxis.png" alt="Praxis Fisioformación"></div></header>
+<main class="shell"><h1>Laboratorio de ondas</h1>
+<nav id="steps" aria-label="Experimentos"></nav>
+<div class="layout"><section class="bench" aria-label="Simulación">
+<div class="monitor"><div class="bar"><strong id="scene"></strong><span id="clock"></span></div>
+<svg id="medium" viewBox="0 0 760 228" role="img" aria-label="Medio con partículas que oscilan horizontalmente y regla de distancia"></svg>
+<p id="reading"></p></div>
+<div class="transport"><button id="play"></button><button id="frame">Avanzar un fotograma</button><button id="reset">Reiniciar</button></div>
+<div id="knobs"></div>
+<section id="plotbox" hidden><h3>Presión en el punto naranja</h3><svg id="plot" viewBox="0 0 760 130" role="img" aria-label="Presión relativa frente al tiempo físico"></svg></section>
+</section>
+<aside><p id="number"></p><h2 id="title"></h2><p id="task"></p><div class="challenge"><h3 id="question"></h3><div id="answers"></div><p id="feedback" aria-live="polite"></p></div><p id="concept"></p><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div>
+</main></body></html>
