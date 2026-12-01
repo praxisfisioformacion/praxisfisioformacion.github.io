@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="ondas.js"></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=sonda2"><script defer src="ondas.js?v=sonda2"></script></head>
 <body><header><div class="shell"><img src="assets/praxis.png" alt="Praxis Fisioformación"></div></header>
 <main class="shell"><h1>Laboratorio de ondas</h1>
+<p class="lead">Sigue la señal desde la cara de la sonda hasta el punto que aparece en la ecografía.</p>
 <nav id="steps" aria-label="Experimentos"></nav>
 <div class="layout"><section class="bench" aria-label="Simulación">
 <div class="monitor"><div class="bar"><strong id="scene"></strong><span id="clock"></span></div>
@@ -9,7 +10,11 @@
 <p id="reading"></p></div>
 <div class="transport"><button id="play"></button><button id="frame">Avanzar un fotograma</button><button id="reset">Reiniciar</button></div>
 <div id="knobs"></div>
+<div id="sound" hidden><button id="listen">Oír una analogía del pulso</button><p id="tone-info" role="status"></p></div>
+<section id="acquisition" hidden><h3>Del eco recibido a la imagen</h3><p>Elige una línea y emite. El instante de llegada sitúa el punto en profundidad y la amplitud del eco determina su brillo. Adquiere varias líneas para reconstruir el contorno.</p>
+<svg id="scan" viewBox="0 0 760 215" role="img" aria-label="Señal recibida en el tiempo y líneas adquiridas en modo B"></svg>
+<p id="scan-status" role="status"></p></section>
 <section id="plotbox" hidden><h3>Presión en el punto naranja</h3><svg id="plot" viewBox="0 0 760 130" role="img" aria-label="Presión relativa frente al tiempo físico"></svg></section>
 </section>
-<aside><p id="number"></p><h2 id="title"></h2><p id="task"></p><div class="challenge"><h3 id="question"></h3><div id="answers"></div><p id="feedback" aria-live="polite"></p></div><p id="concept"></p><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div>
+<aside><p id="number"></p><h2 id="title"></h2><p id="task"></p><p id="bridge"></p><div class="challenge"><p class="prompt">Predice antes de probar</p><h3 id="question"></h3><div id="answers"></div><button id="check" disabled>Contrastar con lo observado</button><p id="feedback" aria-live="polite"></p></div><p id="concept"></p><section id="transfer" hidden><h3>Un caso nuevo</h3><p>Dos ecos de la misma línea llegan a 52 y 104 µs. Si la velocidad es 1540 m/s, ¿qué profundidad corresponde al segundo?</p><div class="options"><button data-cm="4">4 cm</button><button data-cm="8">8 cm</button><button data-cm="16">16 cm</button></div><p id="case-result" role="status"></p></section><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div>
 </main></body></html>

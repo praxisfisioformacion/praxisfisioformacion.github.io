@@ -11,6 +11,39 @@ const lessons = [
   ['eco','Eco','¿Por qué vuelve un eco?','Emite un pulso hacia la interfaz. Sigue el pulso incidente, el reflejado y el transmitido. Cambia el contraste de impedancias, la profundidad y la atenuación; vuelve a emitir.','Al duplicar la profundidad en el mismo medio, ¿cuándo regresa el eco?',['Al mismo tiempo','En la mitad de tiempo','En el doble de tiempo'],2,'La impedancia acústica es Z = ρ · c. Una diferencia mayor entre las impedancias refleja una fracción mayor de la intensidad. La atenuación reduce la intensidad durante el trayecto. Para localizar el reflector se cuenta la ida y la vuelta: d = c · t / 2.']
 ];
 let step = 0, time = 0, running = false, previous = null, frame = 0;
+const bridges = [
+  'En una sonda, un impulso eléctrico hace vibrar los elementos del transductor. El gel acopla su cara al tejido y la vibración genera compresiones y rarefacciones.',
+  'La frecuencia de la sonda cuenta las vibraciones dentro de un pulso. Entre pulsos, el equipo escucha. La frecuencia de repetición cuenta cuántos pulsos completos emite por segundo.',
+  'Imagina dos puntos del tejido alineados con el haz. La regla mide separación en el espacio; la distancia entre dos compresiones es una longitud de onda.',
+  'El punto naranja representa una pequeña región del tejido. La curva muestra cómo cambia allí la presión; las partículas se desplazan a lo largo del haz.',
+  'La sonda diagnóstica emite trenes breves de vibraciones en MHz. La onda continua de esta vista amplía sus ciclos para medirlos. La analogía sonora permite comparar frecuencias en un rango audible.',
+  'La misma sonda pasa de emitir a recibir. Cada posición lateral corresponde aquí a una línea de exploración. El modelo muestra una interfaz y una velocidad uniforme.'
+];
+let prediction = null, observed = false;
+const acquired = new Map();
+const reflectorCm = () => s.depth + .6*Math.sin((s.lane-1)*Math.PI/6);
+function syncCheck(){ $('check').disabled = prediction===null || !observed; }
+let audioContext;
+async function hearPulse(){
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if(!Audio){$('tone-info').textContent='Este navegador no dispone de reproducción sonora.';return;}
+  try {
+    audioContext ??= new Audio();
+    await audioContext.resume();
+    const audible=s.f*100;
+    for(let i=0;i<3;i++){
+      const oscillator=audioContext.createOscillator(), envelope=audioContext.createGain();
+      const start=audioContext.currentTime+.03+i*.25;
+      oscillator.frequency.value=audible;
+      envelope.gain.setValueAtTime(0,start);
+      envelope.gain.linearRampToValueAtTime(.09,start+.01);
+      envelope.gain.linearRampToValueAtTime(0,start+.10);
+      oscillator.connect(envelope).connect(audioContext.destination);
+      oscillator.start(start);oscillator.stop(start+.11);
+    }
+    $('tone-info').textContent=fmt(s.f)+' MHz representados por '+audible+' Hz. Tres ráfagas audibles con duración y pausas ilustrativas.';
+  }catch{ $('tone-info').textContent='El navegador no ha podido reproducir el ejemplo sonoro.'; }
+}
 let s = {};
 const names = ['Hz','kHz','MHz'];
 const factors = [1,1000,1e6];
@@ -51,11 +84,12 @@ function transport(){
 function endTime(){
   const p=physics();
   if(step===0)return p.span/p.c+.7;
-  if(step===5)return Math.max(.16,2*s.depth/100)/p.c+.000009;
+  if(step===5)return Math.max(.16,2*reflectorCm()/100)/p.c+.000009;
   return Infinity;
 }
 function advance(dt){
   time=Math.min(endTime(),time+dt);
+  if(time>0 && !observed){observed=true;syncCheck();}
   if(time>=endTime())stop();
   draw();
 }
@@ -67,7 +101,7 @@ function tick(now){
 }
 function rewind(){stop();time=0;draw();}
 function drawEcho(p){
-  const d=s.depth/100, z1=1.5, z2=s.high?7.5:1.6;
+  const d=reflectorCm()/100, z1=1.5, z2=s.high?7.5:1.6;
   const R=((z2-z1)/(z2+z1))**2;
   const arrival=2*d/p.c;
   const pos=x=>x0+x/p.span*W;
@@ -86,15 +120,44 @@ function drawEcho(p){
     }
   }
   const received=R*10**(-s.loss*2*d*100/10);
+  drawAcquisition(d, arrival, received);
   $('reading').textContent=`En la interfaz: ${fmt(100*R,2)} % reflejado · ${fmt(100*(1-R),2)} % transmitido. Eco ${time>=arrival?'recibido':'previsto'} a ${duration(arrival)} · Intensidad de retorno: ${fmt(100*received,3)} % de la inicial.`;
   return svg;
+}
+function drawAcquisition(d,arrival,intensity){
+  const hasEcho=time>=arrival;
+  if(hasEcho)acquired.set(s.lane,{depth:d, amplitude:Math.sqrt(intensity)});
+  const maxTime=2*.16/1540;
+  const x=t=>42+300*t/maxTime;
+  const baseline=133;
+  const amp=Math.sqrt(intensity);
+  let svg=text(42,27,'Receptor · envolvente del eco')+text(425,27,'Modo B · líneas de exploración');
+  svg+=line(42,baseline,342,baseline,'#849593')+text(42,167,'0 µs')+text(342,167,'208 µs','end');
+  const end=x(Math.min(time,maxTime)),peak=x(arrival);
+  let path='M42 133';
+  if(hasEcho)path+=' H'+(peak-2)+' L'+peak+' '+(baseline-74*amp)+' L'+(peak+2)+' 133';
+  svg+='<path d="'+path+' H'+end+'" fill="none" stroke="#f86e41" stroke-width="3"/>';
+  svg+='<rect x="427" y="46" width="247" height="139" fill="#060a0c"/>';
+  svg+=text(683,58,'0 cm')+text(683,185,'16 cm');
+  for(const [lane,sample] of acquired){
+    const gray=Math.round(255*Math.sqrt(sample.amplitude));
+    svg+='<rect x="'+(427+(lane-1)*19)+'" y="'+(46+sample.depth/.16*137)+'" width="19" height="3" fill="rgb('+gray+','+gray+','+gray+')"/>';
+  }
+  const pos=436+(s.lane-1)*19;
+  svg+=line(pos,36,pos,45,'#ff8150','stroke-width="4"');
+  $('scan').innerHTML=svg;
+  const status='Línea '+s.lane+' de 13 · '+(hasEcho?'Eco recibido':'Esperando el eco')+' · '+acquired.size+' líneas adquiridas';
+  if($('scan-status').textContent!==status)$('scan-status').textContent=status;
+}
+function probeFace(){
+  return '<path d="M5 91 H16 L24 77 H42 Q49 77 49 84 V119 Q49 126 42 126 H24 L16 111 H5Z" fill="#859999"/><rect x="46" y="78" width="7" height="48" rx="3" fill="#f86e41"/>';
 }
 function draw(){
   const p=physics();
   let svg='';
   if(step===5)svg=drawEcho(p);
   else{
-    svg+=text(x0,26,'Emisor')+text(x1,26,'Partículas del medio','end');
+    svg+=text(x0,26,'Cara de la sonda')+text(x1,26,'Partículas del medio','end');
     const spacing=W/80;
     const amplitude=Math.min(20,.10*p.lambda/p.span*W)*s.amp;
     for(let i=0;i<=80;i++){
@@ -119,6 +182,7 @@ function draw(){
     ];
     $('reading').textContent=readings[step];
   }
+  svg+=probeFace();
   svg+=line(x0,180,x1,180,'#c7d7d4');
   for(let i=0;i<=4;i++){
     const x=x0+W*i/4;
@@ -150,6 +214,7 @@ function slider(key,label,min,max,inc,unit){
   const update=()=>{out.value=fmt(s[key])+unit;input.setAttribute('aria-valuetext',out.value);};
   input.oninput=()=>{
     s[key]=Number(input.value);update();
+    if(step===5 && key!=='lane')acquired.clear();
     if(key==='a'||key==='b')draw();
     else rewind();
   };
@@ -158,11 +223,13 @@ function slider(key,label,min,max,inc,unit){
 function select(label,values,selected,onSelect){
   const box=document.createElement('fieldset'),legend=document.createElement('legend'),options=document.createElement('div');
   legend.textContent=label;options.className='options';
-  values.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{onSelect(i);controls();rewind();};options.append(b);});
+  values.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{onSelect(i);if(step===5)acquired.clear();controls();rewind();};options.append(b);});
   box.append(legend,options);$('knobs').append(box);
 }
 function controls(){
   $('knobs').replaceChildren();
+  $('sound').hidden=step!==4 || s.band!==2;
+  $('tone-info').textContent='';
   if(step>0 && step<4)slider('f','Frecuencia',1,4,1,' Hz');
   if(step===2){slider('a','Cursor A',0,8,.05,' m');slider('b','Cursor B',0,8,.05,' m');}
   if(step===3){slider('amp','Amplitud relativa',.25,1,.05,'');slider('speed','Velocidad',2,6,.5,' m/s');}
@@ -170,7 +237,8 @@ function controls(){
     select('Unidad de frecuencia',names,s.band,i=>s.band=i);
     slider('f','Frecuencia',1,10,1,' '+names[s.band]);}
   if(step===5){
-    slider('depth','Profundidad de la interfaz',2,12,.5,' cm');
+    slider('lane','Línea de la sonda',1,13,1,'');
+    slider('depth','Profundidad central de la interfaz',2,12,.5,' cm');
     slider('loss','Atenuación del medio',0,1,.05,' dB/cm');
     select('Impedancias a ambos lados (MRayl)',['Similares · 1,5 y 1,6','Diferentes · 1,5 y 7,5'],Number(s.high),i=>s.high=Boolean(i));
   }
@@ -179,17 +247,26 @@ function enter(){
   stop();
   const index=lessons.findIndex(l=>l[0]===location.hash.slice(1));
   step=index<0?0:index;time=0;
-  s={f:step===4?5:1,amp:.8,speed:4,band:2,a:2,b:5,depth:5,loss:.15,high:false};
+  s={f:step===4?5:1,amp:.8,speed:4,band:2,a:2,b:5,lane:7,depth:5,loss:.15,high:false};
   const [id,short,title,task,question,answers,right,explanation]=lessons[step];
+  acquired.clear();prediction=null;observed=false;syncCheck();
+  $('bridge').textContent=bridges[step];
+  $('acquisition').hidden=step!==5;$('transfer').hidden=step!==5;$('case-result').textContent='';
   $('scene').textContent=step===5?'Recorrido del pulso':'Onda longitudinal';
   $('number').textContent='Experimento '+(step+1)+' de 6';
   $('title').textContent=title;$('task').textContent=task;$('question').textContent=question;
   $('feedback').textContent='';$('concept').textContent='';$('answers').replaceChildren();
   answers.forEach((answer,i)=>{const b=document.createElement('button');b.textContent=answer;b.onclick=()=>{
     for(const other of $('answers').children)other.setAttribute('aria-pressed',String(other===b));
-    $('feedback').textContent=i===right?'Correcto.':'Vuelve a observar el experimento y prueba otra respuesta.';
-    $('concept').textContent=explanation;
+    prediction=i;
+    $('concept').textContent='';
+    $('feedback').textContent=observed?'Predicción elegida. Contrástala con el resultado.':'Predicción elegida. Emite o avanza un fotograma para observar el fenómeno.';
+    syncCheck();
   };$('answers').append(b);});
+  $('check').onclick=()=>{
+    $('feedback').textContent=prediction===right?'Tu predicción coincide con el modelo.':'Revisa tu predicción. '+task;
+    $('concept').textContent=explanation;
+  };
   [...$('steps').children].forEach((b,i)=>{if(step===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
   $('next').hidden=step===5;$('next').textContent='Siguiente experimento →';$('console').hidden=step!==5;
   $('plotbox').hidden=step!==3;controls();draw();
@@ -199,6 +276,12 @@ $('next').onclick=()=>{if(step<5)location.hash=lessons[step+1][0];};
 $('play').onclick=()=>{if(running)stop();else{if(time>=endTime())time=0;running=true;previous=null;frame=requestAnimationFrame(tick);}transport();};
 $('frame').onclick=()=>{stop();if(time>=endTime())time=0;advance(physics().rate/20);};
 $('reset').onclick=enter;
+$('listen').onclick=hearPulse;
+$('transfer').addEventListener('click',event=>{
+  const cm=event.target.dataset.cm;
+  if(!cm)return;
+  $('case-result').textContent=cm==='8'?'Sí. 1540 × 0,000104 / 2 ≈ 0,08 m. El segundo eco se dibuja al doble de profundidad.':'Cuenta el trayecto de ida y vuelta: multiplica 104 µs por la velocidad y divide entre dos. Convierte el resultado a centímetros.';
+});
 window.addEventListener('hashchange',enter);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();transport();}});
 enter();
