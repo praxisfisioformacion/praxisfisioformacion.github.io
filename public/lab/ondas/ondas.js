@@ -6,7 +6,7 @@ let step = 0, time = 0, running = false, previous = null, frame = 0;
 let prediction = null, observed = false;
 const acquired = new Map();
 const reflectorCm = () => s.depth + .6*Math.sin((s.lane-1)*Math.PI/6);
-const memoryKey='praxis-ondas-curso4';
+const memoryKey='praxis-ondas-eco5';
 let memory={};
 try { memory=JSON.parse(sessionStorage.getItem(memoryKey)||'{}')||{}; } catch {}
 let active=false, verified=false, scanTab='image';
@@ -101,7 +101,7 @@ function transport(){
 function endTime(){
   const p=physics();
   if(step===0)return p.span/p.c+.7;
-  if(step===5)return Math.max(.16,2*reflectorCm()/100)/p.c+.000009;
+  if(step===5)return Math.max(.16,2*reflectorCm()/100)/p.c+.000021;
   return Infinity;
 }
 function advance(dt){
@@ -119,54 +119,84 @@ function tick(now){
   if(running)frame=requestAnimationFrame(tick);
 }
 function rewind(){stop();time=0;observed=false;syncCheck();draw();}
+const packetWidth = 3e-6;
+function packet(t) {
+  return Math.exp(-.5*(t/packetWidth)**2);
+}
+function echoProfile(arrival, amplitude, target) {
+  const returns = [{time:arrival, amplitude}];
+  if(target) returns.push({time:arrival+9e-6, amplitude:amplitude*.68});
+  return returns;
+}
+function envelope(t, returns) {
+  return returns.reduce((sum, echo)=>sum+echo.amplitude*packet(t-echo.time),0);
+}
 function drawEcho(p){
   const d=reflectorCm()/100, z1=1.5, z2=s.high?7.5:1.6;
   const R=((z2-z1)/(z2+z1))**2;
   const arrival=2*d/p.c;
   const pos=x=>x0+x/p.span*W;
   let svg=line(pos(d),32,pos(d),172,'#fef2da','stroke-dasharray="4 5"')+text(pos(d),23,'Interfaz','middle');
-  const travelled=time*p.c;
+  const target=s.target && Math.abs(s.lane-7)<=2;
+  if(target)svg+=circle(pos(d),82,5,'#ff8150');
+  const received=R*10**(-s.loss*2*d*100/10);
+  const returns=echoProfile(arrival,Math.sqrt(received),target);
   const paths=[
-    ['Incidente',55,travelled,1,travelled<=d,'#f86e41'],
-    ['Reflejado',101,2*d-travelled,R,travelled>=d&&travelled<=2*d,'#ffd3ab'],
-    ['Transmitido',147,travelled,1-R,travelled>=d,'#8bd2cc']
+    ['Incidente',55,1,'#f86e41'],
+    ['Reflejado',101,R,'#ffd3ab'],
+    ['Transmitido',147,1-R,'#8bd2cc']
   ];
-  for(const [name,y,x,fraction,visible,color] of paths){
+  for(const [name,y,fraction,color] of paths){
     const reverse=name==='Reflejado';
     const direction=reverse?-1:1;
     const arrow=reverse?x0+12:x1-10;
     svg+=line(x0,y+8,x1,y+8,color,reverse?'stroke-dasharray="5 5"':'opacity=".48"')+text(x0+3,y-8,name);
     svg+='<path d="M'+(arrow-6*direction)+' '+(y+3)+' l'+(6*direction)+' 5 l'+(-6*direction)+' 5" fill="none" stroke="'+color+'" stroke-width="2"/>';
-    if(visible && x<=p.span){
-      const intensity=fraction*10**(-s.loss*travelled*100/10);
-      svg+=circle(pos(x),y+8,3+9*Math.sqrt(intensity),color);
+    if(time===0)continue;
+    const points=[];
+    for(let i=0;i<=200;i++){
+      const distance=p.span*i/200;
+      if(reverse ? distance>d : name==='Transmitido' ? distance<d : distance>d)continue;
+      const t=reverse?time+distance/p.c:time-distance/p.c;
+      const shape=reverse?envelope(t,returns):Math.sqrt(fraction)*packet(t);
+      const carrier=reverse?Math.sin((t-arrival)*1.8e6):Math.sin(t*1.8e6);
+      points.push(pos(distance)+','+(y+8-24*Math.sqrt(Math.min(1,shape))*carrier));
     }
+    svg+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
   }
-  const received=R*10**(-s.loss*2*d*100/10);
-  drawAcquisition(d, arrival, received);
+  drawAcquisition(d, arrival, returns);
   $('metric').textContent=duration(arrival)+(time>=arrival?' · tiempo de retorno':' · retorno previsto');
   $('probe-status').textContent=time===0?'Sonda preparada':time>=arrival?'Eco recibido':time<.000005?'Emitiendo':'Escuchando';
   $('reading').textContent=`En la interfaz: ${fmt(100*R,2)} % reflejado · ${fmt(100*(1-R),2)} % transmitido. Profundidad: ${fmt(100*d)} cm · Intensidad de retorno: ${fmt(100*received,3)} % de la inicial.`;
   return svg;
 }
-function drawAcquisition(d,arrival,intensity){
+function drawAcquisition(d,arrival,returns){
   const hasEcho=time>=arrival;
-  if(hasEcho)acquired.set(s.lane,{depth:d, amplitude:Math.sqrt(intensity)});
+  if(hasEcho)acquired.set(s.lane,{returns,until:time});
   const maxTime=2*.16/1540;
   const x=t=>42+300*t/maxTime;
   const baseline=133;
-  const amp=Math.sqrt(intensity);
   let svg=text(42,27,'Receptor · envolvente del eco')+text(425,27,'Modo B · líneas de exploración');
   svg+=line(42,baseline,342,baseline,'#849593')+text(42,167,'0 µs')+text(342,167,'208 µs','end');
-  const end=x(Math.min(time,maxTime)),peak=x(arrival);
-  let path='M42 133';
-  if(hasEcho)path+=' H'+(peak-2)+' L'+peak+' '+(baseline-74*amp)+' L'+(peak+2)+' 133';
-  svg+='<path d="'+path+' H'+end+'" fill="none" stroke="#f86e41" stroke-width="3"/>';
+  const samples=[];
+  for(let i=0;i<=400;i++){
+    const t=maxTime*i/400;
+    if(t>time)break;
+    samples.push(x(t)+','+(baseline-80*Math.sqrt(Math.min(1,hasEcho?envelope(t,returns):0))));
+  }
+  svg+='<polyline points="'+samples.join(' ')+'" fill="none" stroke="#f86e41" stroke-width="2"/>';
   svg+='<rect x="427" y="46" width="247" height="139" fill="#060a0c"/>';
   svg+=text(683,58,'0 cm')+text(683,185,'16 cm');
   for(const [lane,sample] of acquired){
-    const gray=Math.round(255*Math.sqrt(sample.amplitude));
-    svg+='<rect x="'+(427+(lane-1)*19)+'" y="'+(46+sample.depth/.16*137)+'" width="19" height="3" fill="rgb('+gray+','+gray+','+gray+')"/>';
+    if(!sample.returns)continue;
+    for(let row=0;row<139;row++){
+      const t=maxTime*row/139;
+      if(t>sample.until)break;
+      const amplitude=envelope(t,sample.returns);
+      if(amplitude<.003)continue;
+      const gray=Math.round(255*Math.sqrt(Math.min(1,amplitude)));
+      svg+='<rect x="'+(427+(lane-1)*19)+'" y="'+(46+row)+'" width="19" height="1" fill="rgb('+gray+','+gray+','+gray+')"/>';
+    }
   }
   const pos=436+(s.lane-1)*19;
   svg+=line(pos,36,pos,45,'#ff8150','stroke-width="4"');
@@ -265,6 +295,7 @@ function controls(){
     select('Unidad de frecuencia',names,s.band,i=>s.band=i);
     slider('f','Frecuencia',1,10,1,' '+names[s.band]);}
   if(step===5){
+    select('Estructura naranja',['Superficie simple','Dos caras reflectantes'],Number(s.target),i=>s.target=Boolean(i));
     slider('lane','Línea de la sonda',1,13,1,'');
     slider('depth','Profundidad central de la interfaz',2,12,.5,' cm');
     slider('loss','Atenuación del medio',0,1,.05,' dB/cm');
@@ -275,7 +306,7 @@ function enter(){
   stop();
   const index=course.findIndex(l=>l.id===location.hash.slice(1));
   step=index<0?0:index;time=0;
-  s={f:step===4?5:1,amp:.8,speed:4,band:2,a:2,b:5,lane:7,depth:5,loss:.15,high:false};
+  s={f:step===4?5:1,amp:.8,speed:4,band:2,a:2,b:5,lane:7,depth:5,loss:.15,high:false,target:true};
   const {id,title,task,question,answers,right,paragraphs,feedback}=course[step];
   const saved=memory[step];
   if(saved){s={...s,...saved.s};time=saved.time;}
