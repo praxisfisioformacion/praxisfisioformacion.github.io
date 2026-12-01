@@ -2,46 +2,30 @@
 
 const $ = id => document.getElementById(id);
 const fmt = (n, digits = 2) => n.toLocaleString('es-ES', { maximumFractionDigits: digits });
-const lessons = [
-  ['pulso','Pulso','¿Qué viaja por el medio?','Emite un pulso. Sigue primero la compresión y después la partícula naranja. Puedes detener el movimiento y avanzar despacio.','¿Dónde queda la partícula naranja cuando pasa el pulso?',['Cerca de su posición inicial','Al final del medio'],0,'Cada partícula vibra alrededor de su posición de equilibrio. La perturbación avanza gracias a la interacción entre partículas.'],
-  ['hercio','Hercio','Cuenta una vibración','Pulsa Iniciar a 1 Hz. Observa el emisor durante un segundo. Cambia a 2 Hz y detén el reloj al completar dos segundos.','A 2 Hz, ¿cuántas oscilaciones completa el emisor en 2 s?',['Una','Dos','Cuatro'],2,'Una oscilación completa vuelve a la misma posición y fase. Un hercio equivale a un ciclo por segundo. El periodo es la duración de un ciclo: T = 1/f.'],
-  ['longitud','Longitud de onda','Mide entre dos compresiones','Inicia el tren de ondas. Espera a que llene el medio y pausa. Sitúa A y B sobre los centros de dos compresiones consecutivas. Repite al doble de frecuencia.','Si duplicas la frecuencia en el mismo medio, ¿qué ocurre con la separación?',['Se duplica','Se reduce a la mitad','Se mantiene'],1,'La longitud de onda es la distancia entre dos puntos consecutivos en la misma fase. También se puede medir entre dos rarefacciones consecutivas.'],
-  ['parametros','Parámetros','Cambia una propiedad cada vez','Observa arriba una instantánea del espacio y abajo la presión en un punto fijo a lo largo del tiempo. Cambia amplitud, frecuencia y velocidad por separado.','Al subir solo la amplitud, ¿qué cambia en la gráfica de presión?',['La altura de los picos','El tiempo entre picos','La velocidad de avance'],0,'La amplitud determina la magnitud de la oscilación. La frecuencia fija los ciclos por segundo. A frecuencia constante, una onda más rápida tiene mayor longitud de onda: c = f · λ.'],
-  ['ultrasonido','Ultrasonido','De un hercio a un megahercio','Prueba las escalas Hz, kHz y MHz. En tejido blando, compara 5 y 10 MHz. Lee la escala espacial y el tiempo físico: aquí las vibraciones se reproducen a cámara lenta.','Si a 5 MHz la longitud de onda es 0,308 mm, ¿cuánto mide a 10 MHz?',['0,616 mm','0,154 mm','0,308 mm'],1,'Un kHz son mil ciclos por segundo y un MHz, un millón. Por encima de 20 kHz hablamos de ultrasonido. Usamos 1540 m/s como velocidad aproximada en tejido blando.'],
-  ['eco','Eco','¿Por qué vuelve un eco?','Emite un pulso hacia la interfaz. Sigue el pulso incidente, el reflejado y el transmitido. Cambia el contraste de impedancias, la profundidad y la atenuación; vuelve a emitir.','Al duplicar la profundidad en el mismo medio, ¿cuándo regresa el eco?',['Al mismo tiempo','En la mitad de tiempo','En el doble de tiempo'],2,'La impedancia acústica es Z = ρ · c. Una diferencia mayor entre las impedancias refleja una fracción mayor de la intensidad. La atenuación reduce la intensidad durante el trayecto. Para localizar el reflector se cuenta la ida y la vuelta: d = c · t / 2.']
-];
 let step = 0, time = 0, running = false, previous = null, frame = 0;
-const bridges = [
-  'En una sonda, un impulso eléctrico hace vibrar los elementos del transductor. El gel acopla su cara al tejido y la vibración genera compresiones y rarefacciones.',
-  'La frecuencia de la sonda cuenta las vibraciones dentro de un pulso. Entre pulsos, el equipo escucha. La frecuencia de repetición cuenta cuántos pulsos completos emite por segundo.',
-  'Imagina dos puntos del tejido alineados con el haz. La regla mide separación en el espacio; la distancia entre dos compresiones es una longitud de onda.',
-  'El punto naranja representa una pequeña región del tejido. La curva muestra cómo cambia allí la presión; las partículas se desplazan a lo largo del haz.',
-  'La sonda diagnóstica emite trenes breves de vibraciones en MHz. La onda continua de esta vista amplía sus ciclos para medirlos. La analogía sonora permite comparar frecuencias en un rango audible.',
-  'La misma sonda pasa de emitir a recibir. Cada posición lateral corresponde aquí a una línea de exploración. El modelo muestra una interfaz y una velocidad uniforme.'
-];
 let prediction = null, observed = false;
 const acquired = new Map();
 const reflectorCm = () => s.depth + .6*Math.sin((s.lane-1)*Math.PI/6);
-const memoryKey='praxis-ondas-aula3';
+const memoryKey='praxis-ondas-curso4';
 let memory={};
 try { memory=JSON.parse(sessionStorage.getItem(memoryKey)||'{}')||{}; } catch {}
 let active=false, verified=false, scanTab='image';
-const waits=['Espera a que el pulso pase por la partícula naranja.','Observa dos segundos físicos de emisión.','Espera a que la onda llene la regla.','Espera a registrar un periodo completo en el receptor.','Observa al menos un ciclo de la sonda.','Espera al regreso del eco a la sonda.'];
+const waits=['Emite el pulso y mira dónde termina el punto naranja.','Observa dos segundos físicos de emisión.','Espera a que la onda llene la regla.','Espera a registrar un periodo completo en el receptor.','Observa al menos un ciclo de la sonda.','Espera al regreso del eco a la sonda.'];
 function syncCheck(){
   $('check').disabled=prediction===null||!observed;
-  $('wait-note').textContent=!observed?waits[step]:prediction===null?'Elige una predicción para contrastarla.':'Ya puedes contrastar lo observado.';
+  $('wait-note').textContent=!observed?waits[step]:prediction===null?'Elige una respuesta.':'';
 }
 function remember(){
   if(!active)return;
   memory[step]={s:{...s},time,prediction,observed,verified,lines:[...acquired],scanTab,
-    feedback:$('feedback').textContent,concept:$('concept').textContent,transfer:$('case-result').textContent};
+    feedback:$('feedback').textContent,transfer:$('case-result').textContent,cause:$('cause-result').textContent};
   try {sessionStorage.setItem(memoryKey,JSON.stringify(memory));}catch{}
 }
 function progress(){
   [...$('steps').children].forEach((b,i)=>{
     const done=i===step?verified:memory[i]?.verified;
     b.dataset.state=done?'Comprobado':i===step||memory[i]?'Visitado':'';
-    b.setAttribute('aria-label',[lessons[i][1],b.dataset.state].filter(Boolean).join(', '));
+    b.setAttribute('aria-label',[course[i].tab,b.dataset.state].filter(Boolean).join(', '));
   });
 }
 let audioContext;
@@ -289,10 +273,10 @@ function controls(){
 }
 function enter(){
   stop();
-  const index=lessons.findIndex(l=>l[0]===location.hash.slice(1));
+  const index=course.findIndex(l=>l.id===location.hash.slice(1));
   step=index<0?0:index;time=0;
   s={f:step===4?5:1,amp:.8,speed:4,band:2,a:2,b:5,lane:7,depth:5,loss:.15,high:false};
-  const [id,short,title,task,question,answers,right,explanation]=lessons[step];
+  const {id,title,task,question,answers,right,paragraphs,feedback}=course[step];
   const saved=memory[step];
   if(saved){s={...s,...saved.s};time=saved.time;}
   acquired.clear();for(const [lane,sample] of saved?.lines||[])acquired.set(lane,sample);
@@ -300,34 +284,34 @@ function enter(){
   scanTab=saved?.scanTab||'image';active=true;syncCheck();progress();
   document.body.dataset.lesson=id;
   $('repeat').hidden=step!==5;$('reset').textContent=step===5?'Nueva adquisición':'Reiniciar';
-  $('bridge').textContent=bridges[step];
-  $('acquisition').hidden=step!==5;$('transfer').hidden=step!==5;$('case-result').textContent='';
+  $('teaching').replaceChildren(...paragraphs.map(body=>{const p=document.createElement('p');p.textContent=body;return p;}));
+  $('acquisition').hidden=step!==5;$('transfer').hidden=step!==5;$('case-result').textContent='';$('cause-result').textContent='';
   $('scene').textContent=step===5?'Recorrido del pulso':'Onda longitudinal';
   $('number').textContent='Experimento '+(step+1)+' de 6';
   $('title').textContent=title;$('task').textContent=task;$('question').textContent=question;
-  $('feedback').textContent='';$('concept').textContent='';$('answers').replaceChildren();
+  $('feedback').textContent='';$('answers').replaceChildren();
   answers.forEach((answer,i)=>{const b=document.createElement('button');b.textContent=answer;b.onclick=()=>{
     for(const other of $('answers').children)other.setAttribute('aria-pressed',String(other===b));
     prediction=i;verified=false;progress();
-    $('concept').textContent='';
-    $('feedback').textContent=observed?'Predicción elegida. Contrástala con el resultado.':'Predicción elegida. Emite o avanza un fotograma para observar el fenómeno.';
+    
+    $('feedback').textContent='';
     syncCheck();
   };$('answers').append(b);});
   if(saved){
-    $('feedback').textContent=saved.feedback;$('concept').textContent=saved.concept;$('case-result').textContent=saved.transfer;
+    $('feedback').textContent=saved.feedback;$('case-result').textContent=saved.transfer;$('cause-result').textContent=saved.cause||'';
     if(prediction!==null)$('answers').children[prediction].setAttribute('aria-pressed','true');
   }
   $('check').onclick=()=>{
     verified=prediction===right;progress();remember();
-    $('feedback').textContent=prediction===right?'Tu predicción coincide con el modelo.':'Revisa tu predicción. '+task;
-    $('concept').textContent=explanation;
+    $('feedback').textContent=feedback[prediction];
+    remember();
   };
   [...$('steps').children].forEach((b,i)=>{if(step===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
   $('next').hidden=step===5;$('next').textContent='Siguiente experimento →';$('console').hidden=step!==5;
   $('plotbox').hidden=step!==3;controls();resizeCharts();
 }
-lessons.forEach(l=>{const b=document.createElement('button');b.textContent=l[1];b.onclick=()=>location.hash=l[0];$('steps').append(b);});
-$('next').onclick=()=>{if(step<5)location.hash=lessons[step+1][0];};
+course.forEach(l=>{const b=document.createElement('button');b.textContent=l.tab;b.onclick=()=>location.hash=l.id;$('steps').append(b);});
+$('next').onclick=()=>{if(step<5)location.hash=course[step+1].id;};
 $('play').onclick=()=>{if(running)stop();else{if(time>=endTime())time=0;running=true;previous=null;frame=requestAnimationFrame(tick);}transport();};
 $('frame').onclick=()=>{stop();if(time>=endTime())time=0;advance(physics().rate/20);};
 $('repeat').onclick=()=>{rewind();$('play').click();};
@@ -356,10 +340,14 @@ window.addEventListener('pagehide',remember);
 window.addEventListener('resize',resizeCharts);
 $('listen').onclick=hearPulse;
 $('transfer').addEventListener('click',event=>{
-  const cm=event.target.dataset.cm;
-  if(!cm)return;
-  $('case-result').textContent=cm==='8'?'Sí. 1540 × 0,000104 / 2 ≈ 0,08 m. El segundo eco se dibuja al doble de profundidad.':'Cuenta el trayecto de ida y vuelta: multiplica 104 µs por la velocidad y divide entre dos. Convierte el resultado a centímetros.';
+  const {cm,cause}=event.target.dataset;
+  if(cm){
+    const comments={4:'Cuatro centímetros corresponden al eco de 52 µs. El segundo tarda el doble; a la misma velocidad ha recorrido el doble de distancia tanto al ir como al volver.',8:'Sí. Si el primer eco vuelve desde 4 cm, el doble de tiempo en el mismo tejido corresponde a 8 cm. Los dos tiempos incluyen la ida y la vuelta.',16:'A 8 cm de profundidad, el sonido recorre 8 cm al ir y 8 cm al volver. Los 16 cm son el camino completo; el punto se dibuja a 8 cm de la sonda.'};
+    $('case-result').textContent=comments[cm];
+  }
+  if(cause)$('cause-result').textContent=cause==='loss'?'Sí. Se pierde más energía tanto al ir como al volver. La fracción que se refleja al alcanzar la frontera sigue siendo la misma.':'La frontera sigue siendo la misma. Observa el porcentaje reflejado mientras mueves «Atenuación»: se mantiene, aunque llega menos energía a la sonda. Cambia ahora las impedancias y verás variar ese porcentaje.';
+
 });
-window.addEventListener('hashchange',()=>{remember();enter();});
+window.addEventListener('hashchange',()=>{remember();enter();$('title').scrollIntoView({block:'start'});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();transport();}});
 enter();

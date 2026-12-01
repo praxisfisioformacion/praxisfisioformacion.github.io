@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=aula3"><script defer src="ondas.js?v=aula3"></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=curso4"><script defer src="lecciones.js?v=curso4"></script><script defer src="ondas.js?v=curso4"></script></head>
 <body><header><div class="shell"><img src="assets/praxis.png" alt="Praxis Fisioformación"></div></header>
 <main class="shell"><h1>Laboratorio de ondas</h1>
 <p class="lead">Sigue la señal desde la cara de la sonda hasta el punto que aparece en la ecografía.</p>
 <nav id="steps" aria-label="Experimentos"></nav>
-<div class="challenge"><p class="prompt">Predice antes de probar</p><h3 id="question"></h3><div id="answers"></div></div>
+<section class="lesson-intro"><p id="number"></p><h2 id="title"></h2><div id="teaching"></div><p id="task"></p></section>
 <div class="layout"><section class="bench" aria-label="Simulación">
 <div class="monitor"><div class="bar"><strong id="scene"></strong><span id="clock"></span></div>
 <div class="transport"><button id="play"></button><button id="frame">Avanzar un fotograma</button><button id="repeat" hidden>Repetir pulso</button><button id="reset">Reiniciar</button></div><div class="linked"><div><p id="probe-status"></p><svg id="medium" viewBox="0 0 760 228" role="img" aria-label="Medio con partículas que oscilan horizontalmente y regla de distancia"></svg>
@@ -16,5 +16,6 @@
 
 <section id="plotbox" hidden><h3>Presión en el punto naranja</h3><svg id="plot" viewBox="0 0 760 130" role="img" aria-label="Presión relativa frente al tiempo físico"></svg></section>
 </section>
-<aside><p id="number"></p><h2 id="title"></h2><details><summary>Guía del experimento</summary><p id="task"></p><p id="bridge"></p></details><p id="wait-note"></p><button id="check" disabled>Contrastar con lo observado</button><p id="feedback" aria-live="polite"></p><p id="concept"></p><section id="transfer" hidden><h3>Un caso nuevo</h3><p>Dos ecos de la misma línea llegan a 52 y 104 µs. Si la velocidad es 1540 m/s, ¿qué profundidad corresponde al segundo?</p><div class="options"><button data-cm="4">4 cm</button><button data-cm="8">8 cm</button><button data-cm="16">16 cm</button></div><p id="case-result" role="status"></p></section><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div>
+<aside><h2>Comprueba lo que has entendido</h2><p id="question"></p><div id="answers"></div><p id="wait-note"></p><button id="check" disabled>Comprobar respuesta</button><p id="feedback" aria-live="polite"></p><section id="transfer" hidden><h3>Un caso nuevo</h3><p>La sonda mide el viaje completo. Si tarda 52 microsegundos (µs) en recibir un eco desde 4 cm, otro eco que tarda 104 µs en el mismo tejido, ¿desde qué profundidad habrá vuelto?</p><div class="options"><button data-cm="4">4 cm</button><button data-cm="8">8 cm</button><button data-cm="16">16 cm</button></div><p id="case-result" role="status"></p>
+<h3>El eco pierde fuerza</h3><p>Mantienes la misma frontera a 5 cm. Al aumentar la pérdida de energía por centímetro, vuelve un eco más débil. ¿Qué propiedad has cambiado?</p><div class="options"><button data-cause="loss">La atenuación del tejido</button><button data-cause="boundary">La diferencia entre los materiales de la frontera</button></div><p id="cause-result" role="status"></p></section><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div>
 </main></body></html>
