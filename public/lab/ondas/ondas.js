@@ -315,7 +315,9 @@ function enter(){
   scanTab=saved?.scanTab||'image';active=true;syncCheck();progress();
   document.body.dataset.lesson=id;
   $('repeat').hidden=step!==5;$('reset').textContent=step===5?'Nueva adquisición':'Reiniciar';
-  $('teaching').replaceChildren(...paragraphs.map(body=>{const p=document.createElement('p');p.textContent=body;return p;}));
+  $('opening').textContent=paragraphs[0];
+  document.querySelector('.lesson-notes').open=!matchMedia('(max-width:780px)').matches;
+  $('teaching').replaceChildren(...paragraphs.slice(1).map(body=>{const p=document.createElement('p');p.textContent=body;return p;}));
   $('acquisition').hidden=step!==5;$('transfer').hidden=step!==5;$('case-result').textContent='';$('cause-result').textContent='';
   $('scene').textContent=step===5?'Recorrido del pulso':'Onda longitudinal';
   $('number').textContent='Experimento '+(step+1)+' de 6';

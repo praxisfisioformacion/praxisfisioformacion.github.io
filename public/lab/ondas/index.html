@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=eco5"><script defer src="lecciones.js?v=eco5"></script><script defer src="ondas.js?v=eco5"></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Laboratorio de ondas · Praxis Fisioformación</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=estudio6"><script defer src="lecciones.js?v=estudio6"></script><script defer src="ondas.js?v=estudio6"></script></head>
 <body><header><div class="shell"><img src="assets/praxis.png" alt="Praxis Fisioformación"></div></header>
 <main class="shell"><h1>Laboratorio de ondas</h1>
 <p class="lead">Sigue la señal desde la cara de la sonda hasta el punto que aparece en la ecografía.</p>
 <nav id="steps" aria-label="Experimentos"></nav>
-<section class="lesson-intro"><p id="number"></p><h2 id="title"></h2><div id="teaching"></div><p id="task"></p></section>
+<div class="studio"><section class="lesson-intro"><p id="number"></p><h2 id="title"></h2><p id="opening"></p><details class="lesson-notes" open><summary>Explicación paso a paso</summary><div id="teaching"></div></details></section>
 <div class="layout"><section class="bench" aria-label="Simulación">
-<div class="monitor"><div class="bar"><strong id="scene"></strong><span id="clock"></span></div>
-<div class="transport"><button id="play"></button><button id="frame">Avanzar un fotograma</button><button id="repeat" hidden>Repetir pulso</button><button id="reset">Reiniciar</button></div><div class="linked"><div><p id="probe-status"></p><svg id="medium" viewBox="0 0 760 228" role="img" aria-label="Medio con partículas que oscilan horizontalmente y regla de distancia"></svg>
+<p id="task"></p><div class="monitor"><div class="bar"><strong id="scene"></strong><span id="clock"></span></div>
+<div class="linked"><div><p id="probe-status"></p><svg id="medium" viewBox="0 0 760 228" role="img" aria-label="Medio con partículas que oscilan horizontalmente y regla de distancia"></svg>
 </div><section id="acquisition" hidden><h3>Del eco recibido a la imagen</h3><div class="scan-switch"><button id="signal-tab">Señal recibida</button><button id="image-tab">Imagen B</button></div><svg id="scan" viewBox="0 0 760 215" role="img" aria-label="Señal recibida en el tiempo y líneas adquiridas en modo B"></svg>
-<p id="scan-status" role="status"></p></section></div><strong id="metric"></strong><p id="reading"></p></div>
+<p id="scan-status" role="status"></p></section></div><div class="transport"><button id="play"></button><button id="frame">Avanzar un fotograma</button><button id="repeat" hidden>Repetir pulso</button><button id="reset">Reiniciar</button></div><strong id="metric"></strong><p id="reading"></p></div>
 
 <div id="knobs"></div>
 <div id="sound" hidden><button id="listen">Oír una analogía del pulso</button><p id="tone-info" role="status"></p></div>
@@ -17,5 +17,5 @@
 <section id="plotbox" hidden><h3>Presión en el punto naranja</h3><svg id="plot" viewBox="0 0 760 130" role="img" aria-label="Presión relativa frente al tiempo físico"></svg></section>
 </section>
 <aside><h2>Comprueba lo que has entendido</h2><p id="question"></p><div id="answers"></div><p id="wait-note"></p><button id="check" disabled>Comprobar respuesta</button><p id="feedback" aria-live="polite"></p><section id="transfer" hidden><h3>Un caso nuevo</h3><p>La sonda mide el viaje completo. Si tarda 52 microsegundos (µs) en recibir un eco desde 4 cm, otro eco que tarda 104 µs en el mismo tejido, ¿desde qué profundidad habrá vuelto?</p><div class="options"><button data-cm="4">4 cm</button><button data-cm="8">8 cm</button><button data-cm="16">16 cm</button></div><p id="case-result" role="status"></p>
-<h3>El eco pierde fuerza</h3><p>Mantienes la misma frontera a 5 cm. Al aumentar la pérdida de energía por centímetro, vuelve un eco más débil. ¿Qué propiedad has cambiado?</p><div class="options"><button data-cause="loss">La atenuación del tejido</button><button data-cause="boundary">La diferencia entre los materiales de la frontera</button></div><p id="cause-result" role="status"></p></section><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div>
+<h3>El eco pierde fuerza</h3><p>Mantienes la misma frontera a 5 cm. Al aumentar la pérdida de energía por centímetro, vuelve un eco más débil. ¿Qué propiedad has cambiado?</p><div class="options"><button data-cause="loss">La atenuación del tejido</button><button data-cause="boundary">La diferencia entre los materiales de la frontera</button></div><p id="cause-result" role="status"></p></section><div class="foot"><button id="next"></button><a id="console" hidden href="https://praxisfisioformacion.eu/lab/ecografia/">Abrir la consola de ecografía →</a></div></aside></div></div>
 </main></body></html>

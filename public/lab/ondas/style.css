@@ -4,3 +4,46 @@
 @media(max-width:780px){body[data-lesson=eco] .linked{display:block}.scan-switch{display:flex;gap:6px}.scan-switch button{min-height:36px;font-size:.8rem}#acquisition{border-left:0;border-top:1px solid #53656c}#scan{height:135px}#scan text{font-size:20px}#medium{max-height:198px}#medium text,#plot text{font-size:17px}.challenge{padding:9px}.monitor .bar{padding:6px 12px}.lead{margin-bottom:8px}#steps{margin-bottom:8px}#metric{padding-block:3px}#reading{padding-block:4px}}
 .monitor .transport{padding:0 12px}.monitor .transport button{border-color:#b4ab99}.monitor .transport{position:sticky;top:0;z-index:1;background:var(--ink);padding-block:5px;margin:0}
 .lesson-intro{background:#fffcf6;border-top:4px solid var(--orange);padding:clamp(16px,2.6vw,32px);border-radius:8px;margin-bottom:16px}.lesson-intro p{max-width:76ch}.lesson-intro #task{border-left:3px solid var(--orange);padding-left:14px;font-weight:650}#question{font-weight:750;font-size:1.04rem}#feedback:not(:empty){border-left:3px solid var(--orange);padding-left:12px}
+
+/* Lesson and instrument share a spread on wide screens. */
+.shell{width:min(1480px,94%)}
+header img{width:192px}
+h1{font-size:clamp(2.4rem,4vw,3.8rem);margin:22px 0 12px}
+#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-bottom:1px solid #b1aa9c;margin:18px 0 24px}
+#steps button{border:0;border-bottom:3px solid transparent;border-radius:4px 4px 0 0;background:transparent;color:var(--ink);text-align:left;padding:9px 14px;min-height:54px}
+#steps button:hover{background:#fffcf6}
+#steps button[aria-current=step]{background:var(--ink);color:var(--bone);border-bottom-color:var(--orange)}
+.studio{display:grid;grid-template-columns:minmax(245px,.8fr) minmax(0,2fr);gap:clamp(18px,3vw,48px);align-items:start}
+.studio .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.lesson-intro{background:transparent;padding:16px 0;border-radius:0;border-top:3px solid var(--ink)}
+#number{font-size:.85rem;color:#5a5144;margin-bottom:12px}
+.lesson-intro h2{line-height:1.13;font-size:clamp(1.7rem,2.4vw,2.5rem)}
+#opening{font-size:1.03rem;line-height:1.65}
+.lesson-notes{border-top:1px solid #c6bda8}
+.lesson-notes summary{padding:10px 0;cursor:pointer;font-weight:750}
+#teaching p{margin:4px 0 14px;line-height:1.7}
+#task{padding:0 0 0 13px;border-left:3px solid var(--orange);margin:0 0 14px;font-size:.95rem;max-width:80ch}
+.monitor{border-radius:14px;box-shadow:0 5px 14px #16232b1a}
+.monitor .bar{background:#24373f}
+.monitor .transport{position:static;padding:11px 15px;border-block:1px solid #ffffff24;background:#20313a}
+.monitor .transport button{background:transparent;color:var(--bone);border-color:#798782}
+.monitor .transport #play{background:var(--orange);color:var(--ink);border-color:var(--orange)}
+#knobs:not(:empty){margin-top:12px;padding:12px;background:#fffaf0;border:1px solid #d5ccbd;border-radius:10px}
+#knobs label,#knobs fieldset{background:transparent;border:0}
+#answers{display:grid;gap:7px}
+#answers button{text-align:left;padding:10px 14px}
+#answers button::before{content:'';display:inline-block;width:10px;height:10px;border:1px solid currentColor;border-radius:50%;margin-right:9px}
+#answers button[aria-pressed=true]::before{background:var(--orange)}
+body[data-lesson=eco] .linked{grid-template-columns:1fr}
+#acquisition{border-left:0;border-top:1px solid #ffffff29}
+body[data-lesson=eco] aside{margin:0}
+@media(max-width:780px){
+.studio{display:block}
+#steps{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+#steps button{text-align:center;min-height:44px;padding:5px}
+.lesson-intro{margin:0 0 12px;padding:10px 0 0}
+#number{margin:0 0 4px}
+#opening{font-size:.94rem;margin:8px 0}
+#task{font-size:.88rem}
+.monitor .transport{padding:7px;gap:5px}
+}
