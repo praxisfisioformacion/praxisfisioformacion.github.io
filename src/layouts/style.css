@@ -379,7 +379,7 @@ nav a:focus-visible,.agenda a:focus-visible h3,.feature:focus-visible .feature-n
   gap:.65rem;
   max-width:44rem;
 }
-.calendar-subscription-actions>.button,.calendar-subscription-actions summary.button {
+.calendar-subscription-actions>.button {
   justify-content:center;
   width:100%;
   min-height:3.6rem;
@@ -387,8 +387,8 @@ nav a:focus-visible,.agenda a:focus-visible h3,.feature:focus-visible .feature-n
   line-height:1.25;
   text-align:center;
 }
-.calendar-subscription-actions summary {list-style:none}
-.calendar-subscription-actions summary::-webkit-details-marker {display:none}
+.calendar-subscription-help {margin-top:.65rem}
+.calendar-subscription-help summary {display:list-item;padding:.65rem 0;font-size:.88rem}
 .calendar-subscription label {display:block;font-weight:700;margin-bottom:.35rem}
 .calendar-copy {display:flex;flex-wrap:wrap;gap:.5rem;max-width:44rem}
 .calendar-copy input {

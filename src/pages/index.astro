@@ -5,6 +5,8 @@ import { calendarBase } from '../lib/calendar.js';
 
 const calendarUrl = new URL('calendario/praxis.ics', calendarBase(Astro.site));
 const appleCalendarUrl = calendarUrl.href.replace(/^https?:/, 'webcal:');
+const googleSubscriptionUrl = new URL('https://calendar.google.com/calendar/r');
+googleSubscriptionUrl.searchParams.set('cid', calendarUrl.href);
 
 const url = (course) => 'cursos/' + course.slug + '/';
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
@@ -91,18 +93,19 @@ const agenda = [
       <p>Reúne las clases y los plazos de las cinco formaciones. Los cambios publicados aparecerán cuando se sincronice tu agenda.</p>
       <div class="calendar-subscription-actions">
         <a class="button" href={appleCalendarUrl}>Suscribirme en Calendario de Apple</a>
-        <details>
-          <summary class="button">Suscribirme en Google Calendar</summary>
-          <p>En Google Calendar desde un ordenador, abre «Otros calendarios», elige «Desde URL» y pega este enlace.</p>
-          <label for="calendar-url">Enlace del calendario</label>
-          <div class="calendar-copy">
-            <input id="calendar-url" type="url" readonly value={calendarUrl.href} />
-            <button type="button" class="button" data-calendar-copy hidden>Copiar enlace</button>
-          </div>
-          <p id="calendar-copy-status" role="status"></p>
-          <a href="https://support.google.com/calendar/answer/37100?hl=es">Ayuda de Google Calendar</a>
-        </details>
+        <a class="button" href={googleSubscriptionUrl.href}>Suscribirme en Google Calendar</a>
       </div>
+      <details class="calendar-subscription-help">
+        <summary>Ayuda con Google Calendar</summary>
+        <p>Si Google Calendar no abre el calendario de Praxis, en un ordenador ve a «Otros calendarios», elige «Desde URL» y pega este enlace.</p>
+        <label for="calendar-url">Enlace del calendario</label>
+        <div class="calendar-copy">
+          <input id="calendar-url" type="url" readonly value={calendarUrl.href} />
+          <button type="button" class="button" data-calendar-copy hidden>Copiar enlace</button>
+        </div>
+        <p id="calendar-copy-status" role="status"></p>
+        <a href="https://support.google.com/calendar/answer/37100?hl=es">Instrucciones de Google Calendar</a>
+      </details>
     </div>
   </section>
 
