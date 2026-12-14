@@ -93,18 +93,19 @@ const agenda = [
       <p>Reúne las clases y los plazos de las cinco formaciones. Los cambios publicados aparecerán cuando se sincronice tu agenda.</p>
       <div class="calendar-subscription-actions">
         <a class="button" href={appleCalendarUrl}>Suscribirme en Calendario de Apple</a>
-        <a class="button" href={googleSubscriptionUrl.href}>Suscribirme en Google Calendar</a>
+        <a class="button" id="google-calendar-subscribe" href={googleSubscriptionUrl.href}>Suscribirme en Google Calendar</a>
+        <button class="button" id="google-calendar-mobile" type="button" aria-controls="google-calendar-help" aria-expanded="false" hidden>Suscribirme en Google Calendar</button>
       </div>
-      <details class="calendar-subscription-help">
+      <details class="calendar-subscription-help" id="google-calendar-help">
         <summary>Ayuda con Google Calendar</summary>
-        <p>Si Google Calendar no abre el calendario de Praxis, en un ordenador ve a «Otros calendarios», elige «Desde URL» y pega este enlace.</p>
+        <p>Añade el calendario una vez desde un ordenador y se sincronizará con la app de Google Calendar. En «Otros calendarios», elige «Desde URL» y pega este enlace.</p>
         <label for="calendar-url">Enlace del calendario</label>
         <div class="calendar-copy">
           <input id="calendar-url" type="url" readonly value={calendarUrl.href} />
           <button type="button" class="button" data-calendar-copy hidden>Copiar enlace</button>
         </div>
         <p id="calendar-copy-status" role="status"></p>
-        <a href="https://support.google.com/calendar/answer/37100?hl=es">Instrucciones de Google Calendar</a>
+        <p>Para guardar fechas desde el móvil, <a href="#calendario">elige un curso</a> y pulsa «Guardar fechas en mi calendario» en su ficha.</p>
       </details>
     </div>
   </section>

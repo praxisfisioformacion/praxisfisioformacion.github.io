@@ -387,6 +387,12 @@ nav a:focus-visible,.agenda a:focus-visible h3,.feature:focus-visible .feature-n
   line-height:1.25;
   text-align:center;
 }
+.calendar-subscription-actions>button {
+  border:0;
+  font-family:inherit;
+  font-size:inherit;
+  cursor:pointer;
+}
 .calendar-subscription-help {margin-top:.65rem}
 .calendar-subscription-help summary {display:list-item;padding:.65rem 0;font-size:.88rem}
 .calendar-subscription label {display:block;font-weight:700;margin-bottom:.35rem}

@@ -82,6 +82,24 @@ if (form && confirmation) {
   });
 }
 
+const googleSubscribe = document.querySelector<HTMLAnchorElement>('#google-calendar-subscribe');
+const googleMobile = document.querySelector<HTMLButtonElement>('#google-calendar-mobile');
+const googleHelp = document.querySelector<HTMLDetailsElement>('#google-calendar-help');
+const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+if (isMobileDevice && googleSubscribe && googleMobile && googleHelp) {
+  googleSubscribe.hidden = true;
+  googleMobile.hidden = false;
+  googleMobile.addEventListener('click', () => {
+    googleHelp.open = !googleHelp.open;
+    if (googleHelp.open) googleHelp.querySelector('summary')?.focus();
+  });
+  googleHelp.addEventListener('toggle', () => {
+    googleMobile.setAttribute('aria-expanded', String(googleHelp.open));
+  });
+}
+
 const copyCalendar = document.querySelector<HTMLButtonElement>('[data-calendar-copy]');
 const calendarUrl = document.querySelector<HTMLInputElement>('#calendar-url');
 const calendarCopyStatus = document.querySelector('#calendar-copy-status');
